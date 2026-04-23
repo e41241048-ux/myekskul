@@ -18,7 +18,7 @@ class AnggotaFactory extends Factory
         return [
             'organisasi_id' => null,
             'nta' => $this->faker->unique()->numerify('20####'),
-            'full_name' => $this->faker->name(),
+            'nama_lengkap' => $this->faker->name(),
             'tempat_lahir' => $this->faker->city(),
             'gender' => $this->faker->randomElement($genders),
             'tanggal_lahir' => $this->faker->date(),

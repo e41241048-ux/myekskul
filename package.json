@@ -22,11 +22,13 @@
         "@fullcalendar/list": "^6.1.19",
         "@fullcalendar/timegrid": "^6.1.19",
         "@popperjs/core": "^2.11.8",
+        "@zxing/browser": "^0.1.5",
         "alpinejs": "^3.14.9",
         "apexcharts": "^5.3.5",
         "flatpickr": "^4.6.13",
         "jsvectormap": "^1.7.0",
         "prismjs": "^1.30.0",
+        "qrcode": "^1.5.3",
         "swiper": "^12.0.3"
     }
 }

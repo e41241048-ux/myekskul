@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Peminjaman Kas')
 @section('content')
     <x-common.page-breadcrumb pageTitle="Peminjaman Kas" />
@@ -99,9 +99,6 @@
                                     ])</th>
                                 <th scope="col"
                                     class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                                    Buku Kas</th>
-                                <th scope="col"
-                                    class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                                     Keterangan</th>
                                 <th scope="col"
                                     class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
@@ -123,7 +120,7 @@
                                     </td>
                                     <td class="px-4 py-4 whitespace-nowrap">
                                         <div class="text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $item->anggota?->full_name ?? '-' }}</div>
+                                            {{ $item->anggota?->nama_lengkap ?? '-' }}</div>
                                     </td>
                                     <td class="px-4 py-4 whitespace-nowrap">
                                         <div class="text-sm font-medium text-gray-900 dark:text-white">
@@ -145,24 +142,6 @@
                                                 <x-ui.badge variant="light" color="success">Kembali</x-ui.badge>
                                             @else
                                                 <x-ui.badge variant="light" color="warning">Belum</x-ui.badge>
-                                            @endif
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4 whitespace-nowrap">
-                                        <div class="flex items-center gap-2">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">
-                                                {{ $item->bukuKas?->tanggal ? $item->bukuKas->tanggal->format('d-m-Y') : '-' }}
-                                            </div>
-
-                                            @php
-                                                $jenis = $item->bukuKas?->jenis;
-                                            @endphp
-                                            @if ($jenis === 'masuk')
-                                                <x-ui.badge variant="light" color="success">Masuk</x-ui.badge>
-                                            @elseif ($jenis === 'keluar')
-                                                <x-ui.badge variant="light" color="error">Keluar</x-ui.badge>
-                                            @else
-                                                <x-ui.badge variant="light" color="light">-</x-ui.badge>
                                             @endif
                                         </div>
                                     </td>

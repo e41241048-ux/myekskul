@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Show Data Anggota')
 @section('content')
     <div class="no-print">
@@ -28,11 +28,18 @@
         @media print {
             @page {
                 size: A4;
-                margin: 12mm;
+                margin: 0;
             }
 
+            html,
             body {
-                background: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #ffffff !important;
+                /* Dipertegas menjadi putih solid */
+                -webkit-print-color-adjust: exact;
+                /* Memaksa browser mencetak warna background */
+                print-color-adjust: exact;
             }
 
             body * {
@@ -49,13 +56,18 @@
                 left: 0;
                 top: 0;
                 width: 100%;
+                background-color: #ffffff !important;
+                /* Tambahan background solid */
             }
 
             .a4-sheet {
-                width: auto !important;
-                min-height: auto !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
                 margin: 0 !important;
+                padding: 12mm;
                 box-shadow: none !important;
+                background-color: #ffffff !important;
+                /* Tambahan background solid */
             }
 
             .no-print {
@@ -63,11 +75,14 @@
             }
         }
 
+        /* Style dasar untuk layar (non-print) */
         .a4-sheet {
-            width: 210mm;
+            width: 100%;
+            max-width: 210mm;
             min-height: 297mm;
             margin: 0 auto;
-            background: #fff;
+            background-color: #ffffff !important;
+            /* Memastikan tidak transparan di layar */
             color: #111827;
         }
 
@@ -107,15 +122,17 @@
     </style>
 
     <div class="print-area">
-        <div class="a4-sheet shadow-theme-xs ring-1 ring-gray-200 dark:ring-0 dark:shadow-none">
-            <div class="p-8">
-                <div class="flex items-start justify-between gap-6">
+        <div class="a4-sheet bg-white shadow-theme-xs ring-1 ring-gray-200 dark:ring-0 dark:shadow-none">
+            <div class="p-4 sm:p-8">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                     <div class="flex items-start gap-4">
                         <div class="h-16 w-16 shrink-0 overflow-hidden rounded border border-gray-300">
                             @if (!empty($profilOrganisasi?->foto_path))
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($profilOrganisasi->foto_path) }}" alt="Logo" class="h-full w-full object-cover" />
+                                <img src="{{ \Illuminate\Support\Facades\Storage::url($profilOrganisasi->foto_path) }}"
+                                    alt="Logo" class="h-full w-full object-cover" />
                             @else
-                                <div class="h-full w-full flex items-center justify-center text-[10px] text-gray-500">LOGO</div>
+                                <div class="h-full w-full flex items-center justify-center text-[10px] text-gray-500">LOGO
+                                </div>
                             @endif
                         </div>
                         <div>
@@ -133,7 +150,7 @@
                         </div>
                     </div>
 
-                    <div class="text-right">
+                    <div class="sm:text-right">
                         <div class="text-base font-bold uppercase tracking-wide">Profil Anggota</div>
                         <div class="text-xs text-gray-700">NTA: {{ $anggota->nta }}</div>
                     </div>
@@ -143,26 +160,26 @@
 
                 <div class="grid grid-cols-12 gap-6">
                     <div class="col-span-12 sm:col-span-4">
-                        <div class="border border-gray-900 p-3">
+                        <div class="p-3">
                             <div class="text-xs font-semibold">FOTO</div>
-                            <div class="mt-2 w-[30mm] h-[40mm] mx-auto overflow-hidden border border-gray-900">
+                            <div class="mt-2 w-[30mm] h-[40mm] mx-auto overflow-hidden">
                                 @if (!empty($anggotaAvatarUrl))
-                                    <img src="{{ $anggotaAvatarUrl }}" alt="Foto Profil" class="h-full w-full object-cover" />
+                                    <img src="{{ $anggotaAvatarUrl }}" alt="Foto Profil"
+                                        class="h-full w-full object-cover" />
                                 @endif
                             </div>
-                            <div class="mt-2 text-[11px] text-gray-700">(tempel pas foto 3x4)</div>
                         </div>
                     </div>
 
                     <div class="col-span-12 sm:col-span-8">
-                        <div class="border border-gray-900 p-4">
+                        <div class="p-4">
                             <div class="text-xs font-bold uppercase tracking-wide">Identitas</div>
                             <div class="mt-3">
                                 <table class="pdf-kv">
                                     <tr>
                                         <td class="k">Nama Lengkap</td>
                                         <td class="sep">:</td>
-                                        <td>{{ $anggota->full_name }}</td>
+                                        <td>{{ $anggota->nama_lengkap }}</td>
                                     </tr>
                                     <tr>
                                         <td class="k">Tempat, Tanggal Lahir</td>
@@ -210,60 +227,65 @@
 
                 <div class="mt-8">
                     <div class="mb-2 text-xs font-bold uppercase tracking-wide">Riwayat Kegiatan</div>
-                    <table class="pdf-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 40px;">No</th>
-                                <th>Nama Kegiatan</th>
-                                <th style="width: 90px;">Tanggal</th>
-                                <th style="width: 90px;">Status</th>
-                                <th>Keterangan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($riwayatKegiatan as $index => $row)
+                    <div class="overflow-x-auto">
+                        <table class="pdf-table min-w-[520px]">
+                            <thead>
                                 <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $row->kegiatan ?: '-' }}</td>
-                                    <td>{{ $row->tanggal ? \Illuminate\Support\Carbon::parse($row->tanggal)->format('d-m-Y') : '-' }}</td>
-                                    <td>{{ $row->status ?: '-' }}</td>
-                                    <td>{{ $row->keterangan ?: '-' }}</td>
+                                    <th style="width: 40px;">No</th>
+                                    <th>Nama Kegiatan</th>
+                                    <th style="width: 90px;">Tanggal</th>
+                                    <th style="width: 90px;">Status</th>
+                                    <th>Keterangan</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" style="text-align:center;">Belum ada riwayat kegiatan.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @forelse ($riwayatKegiatan as $index => $row)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $row->kegiatan ?: '-' }}</td>
+                                        <td>{{ $row->tanggal ? \Illuminate\Support\Carbon::parse($row->tanggal)->format('d-m-Y') : '-' }}
+                                        </td>
+                                        <td>{{ $row->status ?: '-' }}</td>
+                                        <td>{{ $row->keterangan ?: '-' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" style="text-align:center;">Belum ada riwayat kegiatan.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <div class="mt-8">
                     <div class="mb-2 text-xs font-bold uppercase tracking-wide">Nilai Per Semester</div>
-                    <table class="pdf-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 40px;">No</th>
-                                <th>Semester</th>
-                                <th style="width: 80px;">Tahun</th>
-                                <th style="width: 80px;">Nilai</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($nilaiPerSemester as $index => $row)
+                    <div class="overflow-x-auto">
+                        <table class="pdf-table min-w-[420px]">
+                            <thead>
                                 <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $row->semester ?? '-' }}</td>
-                                    <td>{{ $row->tahun ?? '-' }}</td>
-                                    <td>{{ $row->nilai !== null ? $row->nilai : '-' }}</td>
+                                    <th style="width: 40px;">No</th>
+                                    <th>Semester</th>
+                                    <th style="width: 80px;">Tahun</th>
+                                    <th style="width: 80px;">Nilai</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" style="text-align:center;">Belum ada nilai per semester.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @forelse ($nilaiPerSemester as $index => $row)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $row->semester ?? '-' }}</td>
+                                        <td>{{ $row->tahun ?? '-' }}</td>
+                                        <td>{{ $row->nilai !== null ? $row->nilai : '-' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" style="text-align:center;">Belum ada nilai per semester.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

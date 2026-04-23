@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Edit Kegiatan')
 
 @section('content')

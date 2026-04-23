@@ -18,7 +18,7 @@
 
         $headerDisplayName = $orgProfil?->nama ?: ($authUser?->name ?: 'Admin');
         $headerDisplayEmail = $orgProfil?->email ?: ($authUser?->email ?: '-');
-        $headerAvatarUrl = $orgProfil?->foto_path ? asset('storage/' . $orgProfil->foto_path) : '/images/user/owner.png';
+        $headerAvatarUrl = $orgProfil?->foto_path ? asset('storage/' . $orgProfil->foto_path) : '/images/logo/icon-myekskul.png';
     @endphp
     <div class="flex flex-col items-center justify-between grow xl:flex-row xl:px-6">
         <div
@@ -64,8 +64,8 @@
 
             <!-- Logo (mobile only) -->
             <a href="{{ route('admin.dashboard') }}" class="xl:hidden">
-                <img class="dark:hidden h-8 w-auto" src="{{ asset('images/logo/logo.png') }}" alt="Logo" />
-                <img class="hidden dark:block h-8 w-auto" src="{{ asset('images/logo/logo-dark.png') }}"
+                <img class="dark:hidden h-10 w-auto" src="{{ asset('images/logo/myekskul.png') }}" alt="Logo" />
+                <img class="hidden dark:block h-10 w-auto" src="{{ asset('images/logo/myekskul-dark.png') }}"
                     alt="Logo" />
             </a>
 

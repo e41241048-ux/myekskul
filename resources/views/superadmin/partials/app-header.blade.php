@@ -20,7 +20,9 @@
         $headerDisplayEmail = $orgProfil?->email ?: ($authUser?->email ?: '-');
         $headerAvatarUrl = $authUser?->foto_path
             ? asset('storage/' . $authUser->foto_path)
-            : ($orgProfil?->foto_path ? asset('storage/' . $orgProfil->foto_path) : '/images/user/owner.png');
+            : ($orgProfil?->foto_path
+                ? asset('storage/' . $orgProfil->foto_path)
+                : '/images/user/owner.png');
     @endphp
     <div class="flex flex-col items-center justify-between grow xl:flex-row xl:px-6">
         <div
@@ -65,9 +67,9 @@
             </button>
 
             <!-- Logo (mobile only) -->
-            <a href="{{ route('superadmin.dashboard') }}" class="xl:hidden">
-                <img class="dark:hidden h-8 w-auto" src="{{ asset('images/logo/logo.png') }}" alt="Logo" />
-                <img class="hidden dark:block h-8 w-auto" src="{{ asset('images/logo/logo-dark.png') }}"
+            <a href="{{ route('admin.dashboard') }}" class="xl:hidden">
+                <img class="dark:hidden h-10 w-auto" src="{{ asset('images/logo/myekskul.png') }}" alt="Logo" />
+                <img class="hidden dark:block h-10 w-auto" src="{{ asset('images/logo/myekskul-dark.png') }}"
                     alt="Logo" />
             </a>
 
@@ -169,8 +171,10 @@
                     style="display: none;">
                     <!-- User Info -->
                     <div>
-                        <span class="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">{{ $headerDisplayName }}</span>
-                        <span class="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">{{ $headerDisplayEmail }}</span>
+                        <span
+                            class="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">{{ $headerDisplayName }}</span>
+                        <span
+                            class="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">{{ $headerDisplayEmail }}</span>
                     </div>
 
                     <!-- Menu Items -->
@@ -209,11 +213,9 @@
                     <!-- Sign Out -->
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button
-                            type="submit"
+                        <button type="submit"
                             class="flex items-center w-full gap-3 px-3 py-2 mt-3 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
-                            @click="closeDropdown()"
-                        >
+                            @click="closeDropdown()">
                             <span class="text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

@@ -1,157 +1,168 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar - MyEkskul</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="h-full font-sans antialiased text-slate-900 bg-slate-50 selection:bg-blue-100 selection:text-blue-700 flex items-center justify-center p-4">
-
-    <!-- Background Decoration -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute -top-[30%] -right-[10%] w-[70vw] h-[70vw] rounded-full bg-gradient-to-b from-blue-200/40 to-transparent blur-3xl opacity-50"></div>
-        <div class="absolute -bottom-[30%] -left-[10%] w-[70vw] h-[70vw] rounded-full bg-gradient-to-t from-blue-300/40 to-transparent blur-3xl opacity-50"></div>
-    </div>
-
-    <div class="w-full max-w-[480px] relative z-10">
-        <!-- Logo / Header -->
-        <div class="text-center mb-8">
-            <a href="{{ url('/') }}" class="inline-flex items-center justify-center gap-3 group">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-500 text-white flex items-center justify-center font-bold text-xl shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform duration-300">
-                    M
+@extends('admin.partials.fullscreen-layout')
+@section('Register')
+@section('content')
+    <div class="relative z-1 min-h-screen bg-white dark:bg-slate-950">
+        <div class="relative flex min-h-screen w-full flex-col justify-center overflow-hidden pb-10 sm:p-0 lg:flex-row">
+            
+            <div class="relative z-10 flex w-full flex-1 flex-col bg-white px-4 lg:w-1/2 lg:px-0 dark:bg-slate-950">
+                
+                <div class="pointer-events-none absolute inset-0">
+                    <div class="absolute -left-16 -top-24 h-80 w-80 rounded-full bg-gradient-to-br from-amber-200/40 via-rose-200/30 to-sky-200/20 blur-3xl dark:from-amber-400/10 dark:via-rose-400/10 dark:to-sky-400/10"></div>
+                    <div class="absolute -bottom-24 -right-10 h-96 w-96 rounded-full bg-gradient-to-br from-sky-200/40 via-emerald-200/30 to-amber-200/20 blur-3xl dark:from-sky-400/10 dark:via-emerald-400/10 dark:to-amber-400/10"></div>
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.02),_transparent_60%)] dark:bg-[radial-gradient(circle_at_top,_rgba(148,163,184,0.05),_transparent_60%)]"></div>
                 </div>
-                <div class="text-left">
-                    <span class="block text-2xl font-black tracking-tight text-slate-900 leading-none">MyEkskul</span>
-                    <span class="block text-[10px] font-bold text-blue-600 mt-1 uppercase tracking-widest">Portal Organisasi</span>
-                </div>
-            </a>
-        </div>
 
-        <!-- Register Card -->
-        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-8 sm:p-10 relative overflow-hidden">
-            <!-- Subtle gradient border top -->
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
-
-            <div class="mb-8 text-center pt-2">
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Buat Akun Baru</h1>
-                <p class="text-sm text-slate-500 mt-2">Daftar sekarang untuk bergabung dengan organisasi</p>
-            </div>
-
-            @if ($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-100 flex items-start gap-3 animate-pulse">
-                    <div class="text-red-500 mt-0.5">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                <div class="relative z-10 mx-auto w-full max-w-md pt-8 sm:pt-10">
+                    <a href="{{ route('login') }}" class="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                        <svg class="mr-2 stroke-current" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 20 20" fill="none">
+                            <path d="M12.7083 5L7.5 10.2083L12.7083 15.4167" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
-                    </div>
-                    <div class="text-sm font-medium text-red-700 leading-relaxed">
-                        {{ $errors->first() }}
-                    </div>
+                        Kembali ke Login
+                    </a>
                 </div>
-            @endif
 
-            <form method="POST" action="/register" class="space-y-5">
-                @csrf
-
-                <!-- Name Input -->
-                <div>
-                    <label for="name" class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
+                <div class="relative z-10 mx-auto mt-6 flex w-full max-w-md flex-1 flex-col justify-center">
+                    
+                    <div class="rounded-2xl border border-gray-100 bg-white/95 p-6 shadow-2xl shadow-slate-200/50 backdrop-blur-md sm:p-8 dark:border-white/5 dark:bg-[#0f172a]/90 dark:shadow-black/50">
+                        <div class="mb-6">
+                            <p class="text-xs font-bold uppercase tracking-[0.25em] text-gray-400 dark:text-slate-400">
+                                MyEkskul
+                            </p>
+                            <h1 class="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">
+                                DAFTAR AKUN
+                            </h1>
                         </div>
-                        <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus
-                            class="block w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 text-sm focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all placeholder:text-slate-400 font-medium" 
-                            placeholder="Ahmad Fauzan">
+
+                        <form method="POST" action="{{ route('register') }}">
+                            @csrf
+                            <div class="space-y-4"> @if ($errors->any())
+                                    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-200">
+                                        <ul class="list-inside list-disc">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">
+                                        Nama Lengkap<span class="text-red-500">*</span>
+                                    </label>
+                                    <input type="text" id="name" name="name" value="{{ old('name') }}"
+                                        placeholder="Masukkan Nama Lengkap" required autofocus
+                                        class="h-11 w-full rounded-xl border border-gray-200 bg-transparent px-4 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/20 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-amber-500" />
+                                </div>
+
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">
+                                        Email<span class="text-red-500">*</span>
+                                    </label>
+                                    <input type="email" id="email" name="email" value="{{ old('email') }}"
+                                        placeholder="Masukkan Email" required
+                                        class="h-11 w-full rounded-xl border border-gray-200 bg-transparent px-4 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/20 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-amber-500" />
+                                </div>
+
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">
+                                        Password<span class="text-red-500">*</span>
+                                    </label>
+                                    <div x-data="{ showPassword: false }" class="relative">
+                                        <input :type="showPassword ? 'text' : 'password'" id="password" name="password"
+                                            placeholder="Buat Password" required autocomplete="new-password"
+                                            class="h-11 w-full rounded-xl border border-gray-200 bg-transparent py-2.5 pl-4 pr-11 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/20 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-amber-500" />
+                                        
+                                        <button type="button" @click="showPassword = !showPassword" tabindex="-1"
+                                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300">
+                                            <svg x-show="!showPassword" class="h-5 w-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.0002 13.8619C7.23361 13.8619 4.86803 12.1372 3.92328 9.70241C4.86804 7.26761 7.23361 5.54297 10.0002 5.54297C12.7667 5.54297 15.1323 7.26762 16.0771 9.70243C15.1323 12.1372 12.7667 13.8619 10.0002 13.8619ZM10.0002 4.04297C6.48191 4.04297 3.49489 6.30917 2.4155 9.4593C2.3615 9.61687 2.3615 9.78794 2.41549 9.94552C3.49488 13.0957 6.48191 15.3619 10.0002 15.3619C13.5184 15.3619 16.5055 13.0957 17.5849 9.94555C17.6389 9.78797 17.6389 9.6169 17.5849 9.45932C16.5055 6.30919 13.5184 4.04297 10.0002 4.04297ZM9.99151 7.84413C8.96527 7.84413 8.13333 8.67606 8.13333 9.70231C8.13333 10.7286 8.96527 11.5605 9.99151 11.5605H10.0064C11.0326 11.5605 11.8646 10.7286 11.8646 9.70231C11.8646 8.67606 11.0326 7.84413 10.0064 7.84413H9.99151Z"/></svg>
+                                            <svg x-show="showPassword" x-cloak class="h-5 w-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.63803 3.57709C4.34513 3.2842 3.87026 3.2842 3.57737 3.57709C3.28447 3.86999 3.28447 4.34486 3.57737 4.63775L4.85323 5.91362C3.74609 6.84199 2.89363 8.06395 2.4155 9.45936C2.3615 9.61694 2.3615 9.78801 2.41549 9.94558C3.49488 13.0957 6.48191 15.3619 10.0002 15.3619C11.255 15.3619 12.4422 15.0737 13.4994 14.5598L15.3625 16.4229C15.6554 16.7158 16.1302 16.7158 16.4231 16.4229C16.716 16.13 16.716 15.6551 16.4231 15.3622L4.63803 3.57709ZM12.3608 13.4212L10.4475 11.5079C10.3061 11.5423 10.1584 11.5606 10.0064 11.5606H9.99151C8.96527 11.5606 8.13333 10.7286 8.13333 9.70237C8.13333 9.5461 8.15262 9.39434 8.18895 9.24933L5.91885 6.97923C5.03505 7.69015 4.34057 8.62704 3.92328 9.70247C4.86803 12.1373 7.23361 13.8619 10.0002 13.8619C10.8326 13.8619 11.6287 13.7058 12.3608 13.4212ZM16.0771 9.70249C15.7843 10.4569 15.3552 11.1432 14.8199 11.7311L15.8813 12.7925C16.6329 11.9813 17.2187 11.0143 17.5849 9.94561C17.6389 9.78803 17.6389 9.61696 17.5849 9.45938C16.5055 6.30925 13.5184 4.04303 10.0002 4.04303C9.13525 4.04303 8.30244 4.17999 7.52218 4.43338L8.75139 5.66259C9.1556 5.58413 9.57311 5.54303 10.0002 5.54303C12.7667 5.54303 15.1323 7.26768 16.0771 9.70249Z"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-200">
+                                        Konfirmasi Password<span class="text-red-500">*</span>
+                                    </label>
+                                    <div x-data="{ showConfirmPassword: false }" class="relative">
+                                        <input :type="showConfirmPassword ? 'text' : 'password'" id="password_confirmation" name="password_confirmation"
+                                            placeholder="Ulangi Password" required autocomplete="new-password"
+                                            class="h-11 w-full rounded-xl border border-gray-200 bg-transparent py-2.5 pl-4 pr-11 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/20 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-amber-500" />
+                                        
+                                        <button type="button" @click="showConfirmPassword = !showConfirmPassword" tabindex="-1"
+                                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300">
+                                            <svg x-show="!showConfirmPassword" class="h-5 w-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.0002 13.8619C7.23361 13.8619 4.86803 12.1372 3.92328 9.70241C4.86804 7.26761 7.23361 5.54297 10.0002 5.54297C12.7667 5.54297 15.1323 7.26762 16.0771 9.70243C15.1323 12.1372 12.7667 13.8619 10.0002 13.8619ZM10.0002 4.04297C6.48191 4.04297 3.49489 6.30917 2.4155 9.4593C2.3615 9.61687 2.3615 9.78794 2.41549 9.94552C3.49488 13.0957 6.48191 15.3619 10.0002 15.3619C13.5184 15.3619 16.5055 13.0957 17.5849 9.94555C17.6389 9.78797 17.6389 9.6169 17.5849 9.45932C16.5055 6.30919 13.5184 4.04297 10.0002 4.04297ZM9.99151 7.84413C8.96527 7.84413 8.13333 8.67606 8.13333 9.70231C8.13333 10.7286 8.96527 11.5605 9.99151 11.5605H10.0064C11.0326 11.5605 11.8646 10.7286 11.8646 9.70231C11.8646 8.67606 11.0326 7.84413 10.0064 7.84413H9.99151Z"/></svg>
+                                            <svg x-show="showConfirmPassword" x-cloak class="h-5 w-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.63803 3.57709C4.34513 3.2842 3.87026 3.2842 3.57737 3.57709C3.28447 3.86999 3.28447 4.34486 3.57737 4.63775L4.85323 5.91362C3.74609 6.84199 2.89363 8.06395 2.4155 9.45936C2.3615 9.61694 2.3615 9.78801 2.41549 9.94558C3.49488 13.0957 6.48191 15.3619 10.0002 15.3619C11.255 15.3619 12.4422 15.0737 13.4994 14.5598L15.3625 16.4229C15.6554 16.7158 16.1302 16.7158 16.4231 16.4229C16.716 16.13 16.716 15.6551 16.4231 15.3622L4.63803 3.57709ZM12.3608 13.4212L10.4475 11.5079C10.3061 11.5423 10.1584 11.5606 10.0064 11.5606H9.99151C8.96527 11.5606 8.13333 10.7286 8.13333 9.70237C8.13333 9.5461 8.15262 9.39434 8.18895 9.24933L5.91885 6.97923C5.03505 7.69015 4.34057 8.62704 3.92328 9.70247C4.86803 12.1373 7.23361 13.8619 10.0002 13.8619C10.8326 13.8619 11.6287 13.7058 12.3608 13.4212ZM16.0771 9.70249C15.7843 10.4569 15.3552 11.1432 14.8199 11.7311L15.8813 12.7925C16.6329 11.9813 17.2187 11.0143 17.5849 9.94561C17.6389 9.78803 17.6389 9.61696 17.5849 9.45938C16.5055 6.30925 13.5184 4.04303 10.0002 4.04303C9.13525 4.04303 8.30244 4.17999 7.52218 4.43338L8.75139 5.66259C9.1556 5.58413 9.57311 5.54303 10.0002 5.54303C12.7667 5.54303 15.1323 7.26768 16.0771 9.70249Z"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center pt-1">
+                                    <label class="flex cursor-pointer items-start text-xs text-gray-600 select-none dark:text-gray-300">
+                                        <input type="checkbox" name="terms" required class="mr-2 mt-0.5 h-4 w-4 rounded border-gray-300 text-amber-500 focus:ring-amber-500 dark:border-slate-600 dark:bg-slate-800 dark:checked:bg-amber-500" />
+                                        <span>Saya setuju dengan <a href="#" class="text-amber-500 hover:underline dark:text-amber-400">Syarat & Ketentuan</a> serta <a href="#" class="text-amber-500 hover:underline dark:text-amber-400">Kebijakan Privasi</a> MyEkskul.</span>
+                                    </label>
+                                </div>
+
+                                <div class="pt-3">
+                                    <button type="submit" class="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/40">
+                                        Daftar Sekarang
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="mt-6 text-center sm:text-center pb-6">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Sudah punya akun?
+                            <a href="{{ route('login') }}" class="font-medium text-yellow-500 transition-colors hover:text-yellow-600 dark:text-yellow-400 dark:hover:text-yellow-300">Sign In</a>
+                        </p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Email Input -->
-                <div>
-                    <label for="email" class="block text-sm font-bold text-slate-700 mb-2">Alamat Email <span class="text-red-500">*</span></label>
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                            </svg>
+            <div class="relative hidden w-full items-center lg:grid lg:w-1/2">
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-[#0a1128] to-slate-950"></div>
+                
+                <div class="absolute inset-0 opacity-30">
+                    <div class="absolute left-10 top-16 h-40 w-40 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm"></div>
+                    <div class="absolute right-16 top-28 h-56 w-56 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm"></div>
+                    <div class="absolute bottom-20 left-24 h-44 w-44 rotate-12 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm"></div>
+                </div>
+                
+                <div class="relative z-10 flex h-full items-center justify-center px-10">
+                    <div class="max-w-md space-y-6 text-white">
+                        <a href="/" class="inline-flex items-center gap-3 transition-opacity hover:opacity-80">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-lg font-semibold backdrop-blur-md">M</span>
+                            <span class="text-lg font-semibold tracking-wide">MyEkskul</span>
+                        </a>
+                        <h2 class="text-3xl font-semibold leading-tight text-white/90">
+                            Pusat aktivitas organisasi dalam satu dashboard modern.
+                        </h2>
+                        <p class="text-sm leading-relaxed text-white/60">
+                            Kelola data anggota, inventaris, keuangan, hingga arsip kegiatan dengan tampilan yang rapi dan fokus.
+                        </p>
+                        <div class="grid grid-cols-2 gap-4 pt-2 text-xs text-white/70">
+                            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+                                <p class="text-xl font-bold text-white">48+</p>
+                                <p class="mt-1">Template laporan</p>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+                                <p class="text-xl font-bold text-white">24/7</p>
+                                <p class="mt-1">Monitoring kegiatan</p>
+                            </div>
                         </div>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" required
-                            class="block w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 text-sm focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all placeholder:text-slate-400 font-medium" 
-                            placeholder="nama@sekolah.com">
                     </div>
                 </div>
+            </div>
 
-                <!-- Password Input -->
-                <div x-data="{ show: false }">
-                    <label for="password" class="block text-sm font-bold text-slate-700 mb-2">Kata Sandi <span class="text-red-500">*</span></label>
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                            </svg>
-                        </div>
-                        <input id="password" name="password" :type="show ? 'text' : 'password'" required
-                            class="block w-full pl-11 pr-12 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 text-sm focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all placeholder:text-slate-400 font-medium tracking-wide" 
-                            placeholder="••••••••">
-                        <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 focus:outline-none transition-colors">
-                            <svg x-show="!show" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                            <svg x-show="show" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Terms Checkbox -->
-                <div class="flex items-start pt-1">
-                    <div class="flex items-center h-5">
-                        <input id="terms" name="terms" type="checkbox" required
-                            class="w-4 h-4 text-blue-600 bg-slate-50 border-slate-300 rounded focus:ring-blue-500 cursor-pointer">
-                    </div>
-                    <label for="terms" class="ml-2 text-sm text-slate-600 leading-relaxed cursor-pointer select-none">
-                        Dengan mendaftar, Anda menyetujui <a href="#" class="text-blue-600 hover:underline">Syarat dan Ketentuan</a> serta <a href="#" class="text-blue-600 hover:underline">Kebijakan Privasi</a> kami.
-                    </label>
-                </div>
-
-                <!-- Submit Button -->
-                <div class="pt-2">
-                    <button type="submit" 
-                        class="w-full flex justify-center py-4 px-4 border border-transparent rounded-2xl shadow-xl shadow-blue-500/20 text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:shadow-blue-500/40 hover:scale-[1.01] transition-all hover:to-blue-400 active:scale-[0.98] outline-none focus:ring-4 focus:ring-blue-500/30">
-                        Buat Akun Sekarang
-                    </button>
-                </div>
-            </form>
-
-            <div class="mt-8 text-center text-sm border-t border-slate-100 pt-6">
-                <p class="text-slate-500 font-medium">
-                    Sudah punya akun?
-                    <a href="{{ route('login') }}" class="font-bold text-blue-600 hover:text-blue-700 hover:underline transition-all">Masuk di sini</a>
-                </p>
+            <div class="fixed bottom-6 right-6 z-50">
+                <button class="inline-flex size-12 items-center justify-center rounded-full bg-slate-800 text-white shadow-lg transition hover:-translate-y-0.5 dark:bg-white dark:text-slate-900" @click.prevent="$store.theme.toggle()">
+                    <svg class="hidden h-5 w-5 fill-current dark:block" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.99998 1.5415C10.4142 1.5415 10.75 1.87729 10.75 2.2915V3.5415C10.75 3.95572 10.4142 4.2915 9.99998 4.2915C9.58577 4.2915 9.24998 3.95572 9.24998 3.5415V2.2915C9.24998 1.87729 9.58577 1.5415 9.99998 1.5415ZM10.0009 6.79327C8.22978 6.79327 6.79402 8.22904 6.79402 10.0001C6.79402 11.7712 8.22978 13.207 10.0009 13.207C11.772 13.207 13.2078 11.7712 13.2078 10.0001C13.2078 8.22904 11.772 6.79327 10.0009 6.79327ZM5.29402 10.0001C5.29402 7.40061 7.40135 5.29327 10.0009 5.29327C12.6004 5.29327 14.7078 7.40061 14.7078 10.0001C14.7078 12.5997 12.6004 14.707 10.0009 14.707C7.40135 14.707 5.29402 12.5997 5.29402 10.0001ZM15.9813 5.08035C16.2742 4.78746 16.2742 4.31258 15.9813 4.01969C15.6884 3.7268 15.2135 3.7268 14.9207 4.01969L14.0368 4.90357C13.7439 5.19647 13.7439 5.67134 14.0368 5.96423C14.3297 6.25713 14.8045 6.25713 15.0974 5.96423L15.9813 5.08035ZM18.4577 10.0001C18.4577 10.4143 18.1219 10.7501 17.7077 10.7501H16.4577C16.0435 10.7501 15.7077 10.4143 15.7077 10.0001C15.7077 9.58592 16.0435 9.25013 16.4577 9.25013H17.7077C18.1219 9.25013 18.4577 9.58592 18.4577 10.0001ZM14.9207 15.9806C15.2135 16.2735 15.6884 16.2735 15.9813 15.9806C16.2742 15.6877 16.2742 15.2128 15.9813 14.9199L15.0974 14.036C14.8045 13.7431 14.3297 13.7431 14.0368 14.036C13.7439 14.3289 13.7439 14.8038 14.0368 15.0967L14.9207 15.9806ZM9.99998 15.7088C10.4142 15.7088 10.75 16.0445 10.75 16.4588V17.7088C10.75 18.123 10.4142 18.4588 9.99998 18.4588C9.58577 18.4588 9.24998 18.123 9.24998 17.7088V16.4588C9.24998 16.0445 9.58577 15.7088 9.99998 15.7088ZM5.96356 15.0972C6.25646 14.8043 6.25646 14.3295 5.96356 14.0366C5.67067 13.7437 5.1958 13.7437 4.9029 14.0366L4.01902 14.9204C3.72613 15.2133 3.72613 15.6882 4.01902 15.9811C4.31191 16.274 4.78679 16.274 5.07968 15.9811L5.96356 15.0972ZM4.29224 10.0001C4.29224 10.4143 3.95645 10.7501 3.54224 10.7501H2.29224C1.87802 10.7501 1.54224 10.4143 1.54224 10.0001C1.54224 9.58592 1.87802 9.25013 2.29224 9.25013H3.54224C3.95645 9.25013 4.29224 9.58592 4.29224 10.0001ZM4.9029 5.9637C5.1958 6.25659 5.67067 6.25659 5.96356 5.9637C6.25646 5.6708 6.25646 5.19593 5.96356 4.90303L5.07968 4.01915C4.78679 3.72626 4.31191 3.72626 4.01902 4.01915C3.72613 4.31204 3.72613 4.78692 4.01902 5.07981L4.9029 5.9637Z" fill="" /></svg>
+                    <svg class="h-5 w-5 fill-current dark:hidden" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.4547 11.97L18.1799 12.1611C18.265 11.8383 18.1265 11.4982 17.8401 11.3266C17.5538 11.1551 17.1885 11.1934 16.944 11.4207L17.4547 11.97ZM8.0306 2.5459L8.57989 3.05657C8.80718 2.81209 8.84554 2.44682 8.67398 2.16046C8.50243 1.8741 8.16227 1.73559 7.83948 1.82066L8.0306 2.5459ZM12.9154 13.0035C9.64678 13.0035 6.99707 10.3538 6.99707 7.08524H5.49707C5.49707 11.1823 8.81835 14.5035 12.9154 14.5035V13.0035ZM16.944 11.4207C15.8869 12.4035 14.4721 13.0035 12.9154 13.0035V14.5035C14.8657 14.5035 16.6418 13.7499 17.9654 12.5193L16.944 11.4207ZM16.7295 11.7789C15.9437 14.7607 13.2277 16.9586 10.0003 16.9586V18.4586C13.9257 18.4586 17.2249 15.7853 18.1799 12.1611L16.7295 11.7789ZM10.0003 16.9586C6.15734 16.9586 3.04199 13.8433 3.04199 10.0003H1.54199C1.54199 14.6717 5.32892 18.4586 10.0003 18.4586V16.9586ZM3.04199 10.0003C3.04199 6.77289 5.23988 4.05695 8.22173 3.27114L7.83948 1.82066C4.21532 2.77574 1.54199 6.07486 1.54199 10.0003H3.04199ZM6.99707 7.08524C6.99707 5.52854 7.5971 4.11366 8.57989 3.05657L7.48132 2.03522C6.25073 3.35885 5.49707 5.13487 5.49707 7.08524H6.99707Z" fill="" /></svg>
+                </button>
             </div>
         </div>
-
-        <!-- Links Footer -->
-        <div class="mt-8 text-center flex items-center justify-center gap-6">
-            <a href="{{ url('/') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors inline-flex items-center gap-1.5 uppercase tracking-wider">
-                <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Kembali
-            </a>
-            <span class="w-1 h-1 rounded-full bg-slate-300"></span>
-            <a href="#" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-wider">Bantuan</a>
-        </div>
     </div>
-    
-    <style>
-        [x-cloak] { display: none !important; }
-    </style>
-</body>
-</html>
+@endsection

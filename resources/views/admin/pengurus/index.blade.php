@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Data Pengurus')
 @section('content')
     <x-common.page-breadcrumb pageTitle="Data Pengurus" />

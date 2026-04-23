@@ -65,10 +65,10 @@
                                             Keterangan</th>
                                         <th scope="col"
                                             class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                                            Debet</th>
+                                            Pemasukan</th>
                                         <th scope="col"
                                             class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
-                                            Kredit</th>
+                                            Pengeluaran</th>
                                         <th scope="col"
                                             class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                                             Saldo</th>

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\superadmin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Anggota;
+use App\Models\Kegiatan;
 use App\Models\Organisasi;
 use App\Models\ProfilOrganisasi;
+use App\Models\Scopes\OrganisasiScope;
 use App\Models\User;
 use App\Support\ActivityLogger;
 use Illuminate\Database\QueryException;
@@ -18,23 +21,49 @@ class OrganisasiController extends Controller
     public function index(Request $request)
     {
         $request->session()->put('active_organisasi_id', 0);
-
         $perPage = (int) $request->integer('perPage', 10);
         $allowedPerPage = [5, 10, 25, 50, 100];
         if (!in_array($perPage, $allowedPerPage, true)) {
             $perPage = 10;
         }
 
-        $organisasiList = Organisasi::query()
+        $allowedSorts = ['id', 'nama', 'admin_name', 'admin_email'];
+        $sort = (string) $request->input('sort', 'nama');
+        $dir = strtolower((string) $request->input('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'nama';
+        }
+
+        // Build query with subselects for the first admin name/email so we can sort by them
+        $query = Organisasi::query()
             ->with(['admins' => function ($query) {
                 $query->orderBy('id');
             }])
-            ->orderBy('nama')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->select('organisasi.*')
+            ->selectSub(function ($q) {
+                $q->from('users')
+                    ->select('name')
+                    ->whereColumn('users.organisasi_id', 'organisasi.id')
+                    ->where('role', 'admin')
+                    ->orderBy('id')
+                    ->limit(1);
+            }, 'admin_name')
+            ->selectSub(function ($q) {
+                $q->from('users')
+                    ->select('email')
+                    ->whereColumn('users.organisasi_id', 'organisasi.id')
+                    ->where('role', 'admin')
+                    ->orderBy('id')
+                    ->limit(1);
+            }, 'admin_email');
+
+        // Apply ordering
+        $query->orderBy($sort, $dir);
+
+        $organisasiList = $query->paginate($perPage)->withQueryString();
         $activeOrganisasiId = 0;
 
-        return view('superadmin.organisasi.index', compact('organisasiList', 'activeOrganisasiId', 'perPage'));
+        return view('superadmin.organisasi.index', compact('organisasiList', 'activeOrganisasiId', 'perPage', 'sort', 'dir'));
     }
 
     public function create(Request $request)
@@ -55,6 +84,44 @@ class OrganisasiController extends Controller
         $admin = $organisasi->admins->first();
 
         return view('superadmin.organisasi.edit', compact('organisasi', 'admin'));
+    }
+
+    public function show(Request $request, Organisasi $organisasi)
+    {
+        $request->session()->put('active_organisasi_id', 0);
+
+        $organisasi->load(['admins' => function ($query) {
+            $query->orderBy('id');
+        }]);
+
+        $admin = $organisasi->admins->first();
+        $profilOrganisasi = ProfilOrganisasi::query()
+            ->withoutGlobalScopes()
+            ->where('organisasi_id', $organisasi->id)
+            ->first();
+
+        $jumlahAnggota = Anggota::query()
+            ->withoutGlobalScopes()
+            ->where('organisasi_id', $organisasi->id)
+            ->count();
+
+        $kegiatanList = Kegiatan::query()
+            ->withoutGlobalScope(OrganisasiScope::class)
+            ->where('organisasi_id', $organisasi->id)
+            ->orderByDesc('tanggalmulai')
+            ->orderByDesc('id')
+            ->get(['id', 'tanggalmulai', 'tanggalselesai', 'nama', 'lokasi', 'keterangan']);
+
+        $jumlahKegiatan = $kegiatanList->count();
+
+        return view('superadmin.organisasi.show', compact(
+            'organisasi',
+            'admin',
+            'profilOrganisasi',
+            'jumlahAnggota',
+            'jumlahKegiatan',
+            'kegiatanList'
+        ));
     }
 
     public function update(Request $request, Organisasi $organisasi): RedirectResponse

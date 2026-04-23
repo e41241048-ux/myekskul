@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Tambah Anggota')
 @section('content')
     <x-common.page-breadcrumb pageTitle="Tambah Anggota" />
@@ -9,13 +9,15 @@
                 @csrf
 
                 <div>
-                    <label for="full_name" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    <label for="nama_lengkap" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Nama Lengkap
                     </label>
-                    <input id="full_name" name="full_name" type="text" value="{{ old('full_name') }}"
+                    <input id="nama_lengkap" name="nama_lengkap" type="text" value="{{ old('nama_lengkap') }}"
                         placeholder="Nama lengkap"
+                        pattern="[A-Za-z\s\-']+" title="Hanya huruf yang diperbolehkan"
+                        oninput="this.value = this.value.replace(/[0-9]/g, '')"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                    @error('full_name')
+                    @error('nama_lengkap')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
@@ -25,13 +27,14 @@
                         Tempat Lahir
                     </label>
                     <input id="tempat_lahir" name="tempat_lahir" type="text" value="{{ old('tempat_lahir') }}"
-                        placeholder="Contoh: Bandung"
+                        placeholder="Contoh: Probolinggo"
+                        pattern="[A-Za-z\s\-']+" title="Hanya huruf yang diperbolehkan"
+                        oninput="this.value = this.value.replace(/[0-9]/g, '')"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
                     @error('tempat_lahir')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
-
 
                 <div>
                     <label for="tanggal_lahir" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
@@ -39,8 +42,6 @@
                     </label>
                     <input id="tanggal_lahir" name="tanggal_lahir" type="date" value="{{ old('tanggal_lahir') }}"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">NTA akan otomatis dibuat dari tanggal lahir
-                        (contoh: 1706030001).</p>
                     @error('tanggal_lahir')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -80,7 +81,7 @@
                         Kelas
                     </label>
                     <input id="kelas" name="kelas" type="text" value="{{ old('kelas') }}"
-                        placeholder="Contoh: XI IPA 1"
+                        placeholder="Contoh: 9A"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
                     @error('kelas')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -103,7 +104,7 @@
                         Email
                     </label>
                     <input id="email" name="email" type="email" value="{{ old('email') }}"
-                        placeholder="info@gmail.com"
+                        placeholder="example@gmail.com"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
                     @error('email')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -127,6 +128,8 @@
                     </label>
                     <input id="no_hp" name="no_hp" type="tel" value="{{ old('no_hp') }}"
                         placeholder="Contoh: 081234567890"
+                        pattern="[0-9]+" title="Hanya boleh memasukkan angka"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                         class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
                     @error('no_hp')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>

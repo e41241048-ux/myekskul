@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Tambah Buku Induk')
 
 @section('content')
@@ -43,7 +43,7 @@
                     this.selected = member;
                     this.results = [];
                     this.open = false;
-                    this.query = `${member.nta} - ${member.full_name}`;
+                    this.query = `${member.nta} - ${member.nama_lengkap}`;
                 },
                 clearSelection() {
                     this.selected = null;
@@ -84,7 +84,7 @@
                                 <button type="button" @click="pick(member)"
                                     class="w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-white/[0.03]">
                                     <div class="text-sm font-medium text-gray-800 dark:text-white/90"
-                                        x-text="member.full_name"></div>
+                                        x-text="member.nama_lengkap"></div>
                                     <div class="text-xs text-gray-500 dark:text-gray-400">
                                         <span x-text="member.nta"></span>
                                         <span x-show="member.email">• <span x-text="member.email"></span></span>
@@ -105,7 +105,7 @@
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <input type="text" :value="selected?.nta ?? ''" placeholder="NTA" readonly
                             class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 opacity-70 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                        <input type="text" :value="selected?.full_name ?? ''" placeholder="Nama lengkap" readonly
+                        <input type="text" :value="selected?.nama_lengkap ?? ''" placeholder="Nama lengkap" readonly
                             class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 opacity-70 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
                         <input type="text" :value="selected?.gender ?? ''" placeholder="Jenis kelamin" readonly
                             class="dark:bg-dark-900 shadow-theme-xs h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 opacity-70 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />

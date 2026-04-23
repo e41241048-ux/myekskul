@@ -27,6 +27,11 @@ class EnsureAdmin
                 return redirect()->route('superadmin.dashboard');
             }
 
+            // Users are not allowed to enter /admin area.
+            if ($role === 'user') {
+                return redirect()->route('users.dashboard.index');
+            }
+
             abort(403);
         }
 

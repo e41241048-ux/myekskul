@@ -13,6 +13,10 @@ class AuthenticatedSessionController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
         $remember = $request->boolean('remember');
@@ -42,6 +46,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         if ($role === 'user') {
+            $request->session()->put('profile_completion_prompt', true);
             if ($intendedPath !== '' && str_starts_with($intendedPath, '/users')) {
                 return redirect()->intended(route('users.dashboard.index'));
             }

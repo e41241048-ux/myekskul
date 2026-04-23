@@ -5,6 +5,8 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\SuratKeluar;
 use App\Models\SuratMasuk;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -188,5 +190,97 @@ class SuratController extends Controller
         return redirect()
             ->route('adminsurat', ['tab' => 'keluar'])
             ->with('success', 'Surat Keluar berhasil dihapus.');
+    }
+
+    private function buildRekapSurat(?string $bulan): array
+    {
+        $masukQuery = SuratMasuk::query();
+        $keluarQuery = SuratKeluar::query();
+        $range = null;
+
+        if ($bulan && $bulan !== 'all' && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulan)) {
+            $start = Carbon::createFromFormat('Y-m', $bulan)->startOfMonth()->toDateString();
+            $end   = Carbon::createFromFormat('Y-m', $bulan)->endOfMonth()->toDateString();
+
+            $masukQuery->whereBetween('tanggal', [$start, $end]);
+            $keluarQuery->whereBetween('tanggal', [$start, $end]);
+            $range = ['start' => $start, 'end' => $end];
+        }
+
+        $suratMasuk  = $masukQuery->orderByDesc('tanggal')->orderByDesc('id')->get();
+        $suratKeluar = $keluarQuery->orderByDesc('tanggal')->orderByDesc('id')->get();
+
+        return [
+            'suratMasuk'  => $suratMasuk,
+            'suratKeluar' => $suratKeluar,
+            'range'       => $range,
+        ];
+    }
+
+    public function rekapIndex(Request $request)
+    {
+        $validated = $request->validate([
+            'bulan' => ['nullable', 'regex:/^(all|\d{4}-(0[1-9]|1[0-2]))$/'],
+        ]);
+
+        $bulan      = $validated['bulan'] ?? '';
+        $showResult = $request->has('bulan');
+
+        // Collect distinct year-month options from both tables
+        $bulanMasuk = SuratMasuk::query()
+            ->selectRaw("DATE_FORMAT(tanggal, '%Y-%m') as bulan")
+            ->distinct()
+            ->orderByDesc('bulan')
+            ->limit(24)
+            ->pluck('bulan')
+            ->filter()
+            ->values();
+
+        $bulanKeluar = SuratKeluar::query()
+            ->selectRaw("DATE_FORMAT(tanggal, '%Y-%m') as bulan")
+            ->distinct()
+            ->orderByDesc('bulan')
+            ->limit(24)
+            ->pluck('bulan')
+            ->filter()
+            ->values();
+
+        $bulanOptions = $bulanMasuk->merge($bulanKeluar)->unique()->sortDesc()->values();
+
+        $suratMasuk  = collect();
+        $suratKeluar = collect();
+        $range       = null;
+
+        if ($showResult) {
+            $data        = $this->buildRekapSurat($bulan);
+            $suratMasuk  = $data['suratMasuk'];
+            $suratKeluar = $data['suratKeluar'];
+            $range       = $data['range'];
+        }
+
+        return view('admin.rekapsurat.index', compact(
+            'bulanOptions', 'bulan', 'showResult', 'suratMasuk', 'suratKeluar', 'range'
+        ));
+    }
+
+    public function rekapPdf(Request $request)
+    {
+        $validated = $request->validate([
+            'bulan' => ['nullable', 'regex:/^(all|\d{4}-(0[1-9]|1[0-2]))$/'],
+        ]);
+
+        $bulan = $validated['bulan'] ?? '';
+        $data  = $this->buildRekapSurat($bulan);
+
+        $pdf = Pdf::loadView('admin.rekapsurat.pdf', [
+            'suratMasuk'  => $data['suratMasuk'],
+            'suratKeluar' => $data['suratKeluar'],
+            'range'       => $data['range'],
+            'bulan'       => $bulan,
+        ])->setPaper('a4', 'portrait');
+
+        $filename = 'rekap-surat-' . ($bulan ?: date('Y-m-d')) . '.pdf';
+
+        return $pdf->download($filename);
     }
 }

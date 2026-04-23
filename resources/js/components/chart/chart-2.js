@@ -39,7 +39,7 @@ export const initChartTwo = () => {
                         value: {
                             fontSize: "36px",
                             fontWeight: "600",
-                            offsetY: 60,
+                            offsetY: 0,
                             color: "#1D2939",
                             formatter: function (val) {
                                 const num = Number(val);

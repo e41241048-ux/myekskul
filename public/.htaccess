@@ -3,7 +3,16 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    # Prevent Apache from adding a trailing slash redirect for existing directories
+    DirectorySlash Off
+
     RewriteEngine On
+
+    # Let Apache serve any existing files under /storage; only route to Laravel
+    # when the requested storage path does not exist so Laravel can show custom 404.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^storage(/.*)?$ index.php [L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

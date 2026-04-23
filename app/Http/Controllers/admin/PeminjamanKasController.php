@@ -33,7 +33,7 @@ class PeminjamanKasController extends Controller
                     ->orWhere('jatuh_tempo', 'like', "%{$search}%")
                     ->orWhere('tanggal_kembali', 'like', "%{$search}%")
                     ->orWhereHas('anggota', function ($qa) use ($search) {
-                        $qa->where('full_name', 'like', "%{$search}%")
+                        $qa->where('nama_lengkap', 'like', "%{$search}%")
                             ->orWhere('nta', 'like', "%{$search}%");
                     });
             });
@@ -46,7 +46,7 @@ class PeminjamanKasController extends Controller
 
     public function create()
     {
-        $anggota = Anggota::query()->orderBy('full_name')->get();
+        $anggota = Anggota::query()->orderBy('nama_lengkap')->get();
 
         return view('admin.peminjaman-kas.create', compact('anggota'));
     }
@@ -78,7 +78,7 @@ class PeminjamanKasController extends Controller
             'tanggal' => $validated['tanggal'],
             'jenis' => 'keluar',
             'nominal' => $nominal,
-            'keterangan' => 'Pengeluaran untuk peminjaman kas: ' . $anggota->full_name,
+            'keterangan' => 'Pengeluaran untuk peminjaman kas: ' . $anggota->nama_lengkap,
         ]);
 
         PeminjamanKas::create([
@@ -125,7 +125,7 @@ class PeminjamanKasController extends Controller
         $peminjamanKas->tanggal_kembali = $validated['tanggal_kembali'] ?? null;
 
         if ($peminjamanKas->tanggal_kembali) {
-            $keteranganBayar = 'Bayar hutang peminjaman kas: ' . ($peminjamanKas->anggota?->full_name ?? '-');
+            $keteranganBayar = 'Bayar hutang peminjaman kas: ' . ($peminjamanKas->anggota?->nama_lengkap ?? '-');
 
             if ($peminjamanKas->bukukas_bayar_id) {
                 $peminjamanKas->bukuKasBayar?->update([

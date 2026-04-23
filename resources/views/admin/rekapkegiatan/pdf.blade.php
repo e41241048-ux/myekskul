@@ -25,11 +25,21 @@
         <tbody>
             @forelse ($rows as $i => $row)
                 <tr>
-                    <td>{{ $i + 1 }}</td>
-                    <td>{{ optional($row->tanggalmulai)->format('d M Y') }}</td>
-                    <td>{{ $row->nama }}</td>
-                    <td>{{ $row->lokasi ?? '-' }}</td>
-                    <td>{{ $row->registrations_count }}</td>
+                    <td style="vertical-align: top">{{ $i + 1 }}</td>
+                    <td style="vertical-align: top">{{ optional($row->tanggalmulai)->format('d M Y') }}</td>
+                    <td style="vertical-align: top">{{ $row->nama }}</td>
+                    <td style="vertical-align: top">{{ $row->lokasi ?? '-' }}</td>
+                    <td>
+                        @if(!empty($row->registrations) && count($row->registrations) > 0)
+                            @foreach($row->registrations as $reg)
+                                <div>
+                                    {{ $reg->name }}@if(!empty($reg->status) && $reg->status === 'Hadir') (Hadir)@endif
+                                </div>
+                            @endforeach
+                        @else
+                            -
+                        @endif
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="5" style="text-align:center">Tidak ada data.</td></tr>

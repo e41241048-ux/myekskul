@@ -9,7 +9,7 @@
             <thead>
                 <tr>
                     <th style="border: 1px solid #ddd; padding: 8px;">No</th>
-                    <th style="border: 1px solid #ddd; padding: 8px;">NIS</th>
+                    <th style="border: 1px solid #ddd; padding: 8px;">NTA</th>
                     <th style="border: 1px solid #ddd; padding: 8px;">Nama</th>
                     <th style="border: 1px solid #ddd; padding: 8px;">Kelas</th>
                     <th style="border: 1px solid #ddd; padding: 8px;">Nilai</th>
@@ -19,7 +19,7 @@
                 @forelse ($rows as $i => $row)
                     <tr>
                         <td style="border:1px solid #ddd; padding:8px; text-align:center;">{{ $i + 1 }}</td>
-                        <td style="border:1px solid #ddd; padding:8px;">{{ $row->student_no ?? '-' }}</td>
+                        <td style="border:1px solid #ddd; padding:8px;">{{ $row->nta ?? '-' }}</td>
                         <td style="border:1px solid #ddd; padding:8px;">{{ $row->full_name ?? '-' }}</td>
                         <td style="border:1px solid #ddd; padding:8px;">{{ $row->kelas ?? '-' }}</td>
                         <td style="border:1px solid #ddd; padding:8px; text-align:center;">{{ $row->nilai ?? '-' }}</td>

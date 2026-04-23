@@ -8,6 +8,8 @@ use App\Models\BukuInduk;
 use App\Models\DaftarHadirItem;
 use App\Models\Pengurus;
 use App\Models\PenilaianNilai;
+use App\Models\ProfilOrganisasi;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -99,6 +101,69 @@ class BukuIndukController extends Controller
         return view('admin.bukuinduk.edit', compact('member'));
     }
 
+    public function show(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $member = BukuInduk::query()->findOrFail((int) $validated['id']);
+        $anggotaId = $member->source_anggota_id ?: $member->id;
+
+        $anggota = new Anggota([
+            'nta' => $member->nta,
+            'nama_lengkap' => $member->full_name,
+            'gender' => $member->gender,
+            'email' => $member->email,
+            'jabatan' => 'Anggota',
+        ]);
+        $anggota->id = $anggotaId;
+        $anggota->organisasi_id = $member->organisasi_id;
+
+        $anggotaUser = null;
+        if ($member->email) {
+            $anggotaUserQuery = User::query()->where('email', (string) $member->email);
+            if ($member->organisasi_id) {
+                $anggotaUserQuery->where('organisasi_id', (int) $member->organisasi_id);
+            }
+            $anggotaUser = $anggotaUserQuery->first();
+        }
+
+        $anggotaAvatarUrl = $anggotaUser?->foto_path
+            ? asset('storage/' . $anggotaUser->foto_path)
+            : null;
+
+        $profilOrganisasi = ProfilOrganisasi::query()->first();
+
+        $riwayatKegiatan = DaftarHadirItem::query()
+            ->join('daftar_hadirs', 'daftar_hadir_items.daftar_hadir_id', '=', 'daftar_hadirs.id')
+            ->where('daftar_hadir_items.member_no', (int) $anggotaId)
+            ->whereNotNull('daftar_hadir_items.status')
+            ->where('daftar_hadir_items.status', '!=', '')
+            ->orderByDesc('daftar_hadirs.tanggal')
+            ->get([
+                'daftar_hadirs.tanggal as tanggal',
+                'daftar_hadirs.kegiatan as kegiatan',
+                'daftar_hadirs.keterangan as keterangan',
+                'daftar_hadir_items.status as status',
+            ]);
+
+        $nilaiPerSemester = PenilaianNilai::query()
+            ->join('semesters', 'penilaian_nilai.semester_id', '=', 'semesters.id')
+            ->where('penilaian_nilai.student_no', (int) $anggotaId)
+            ->orderByDesc('semesters.tahun')
+            ->orderByDesc('semesters.id')
+            ->get([
+                'semesters.semester as semester',
+                'semesters.tahun as tahun',
+                'penilaian_nilai.nilai as nilai',
+            ]);
+
+        $memberId = $member->id;
+
+        return view('admin.bukuinduk.show', compact('anggota', 'profilOrganisasi', 'riwayatKegiatan', 'nilaiPerSemester', 'anggotaAvatarUrl', 'memberId'));
+    }
+
     public function update(Request $request)
     {
         $maxYear = (int) now()->addYear()->year;
@@ -135,7 +200,7 @@ class BukuIndukController extends Controller
             if ($existing) {
                 $existing->update([
                     'organisasi_id' => $member->organisasi_id,
-                    'full_name' => $member->full_name,
+                    'nama_lengkap' => $member->full_name,
                     'gender' => $member->gender,
                     'email' => $member->email,
                     'jabatan' => 'Anggota',
@@ -144,7 +209,7 @@ class BukuIndukController extends Controller
                 Anggota::create([
                     'organisasi_id' => $member->organisasi_id,
                     'nta' => $member->nta,
-                    'full_name' => $member->full_name,
+                    'nama_lengkap' => $member->full_name,
                     'gender' => $member->gender,
                     'email' => $member->email,
                     'jabatan' => 'Anggota',

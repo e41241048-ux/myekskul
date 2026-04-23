@@ -74,6 +74,8 @@ class ProfilController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'current_password' => ['nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ], [
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         $wantsPasswordChange = ! empty($validated['current_password'])

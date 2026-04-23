@@ -1,429 +1,409 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>MyEkskul - Portal Organisasi & Ekstrakurikuler Sekolah</title>
+@extends('landingpage.partials.main')
+@section('title', 'MyEkskul')
+@section('content')
+    <section id="beranda" class="hero section">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="antialiased bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-700">
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-    <!-- Navbar -->
-    <nav x-data="{ mobileMenuOpen: false, scrolled: false }"
-        @scroll.window="scrolled = window.pageYOffset > 20"
-        :class="scrolled ? 'bg-white/85 backdrop-blur-xl shadow-lg border-b border-slate-200/70' : 'bg-transparent'"
-        class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                <a href="#" class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-lg shadow-blue-500/30">
-                        M
-                    </div>
-                    <div>
-                        <span class="block text-xl font-extrabold tracking-tight text-slate-900">MyEkskul</span>
-                        <span class="block text-xs text-slate-500 -mt-1">Portal Organisasi Sekolah</span>
-                    </div>
-                </a>
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-content" data-aos="fade-up" data-aos-delay="200">
 
-                <!-- Desktop -->
-                <div class="hidden md:flex items-center gap-8">
-                    <a href="#organisasi" class="text-slate-600 hover:text-blue-600 font-medium transition">Organisasi</a>
-                    <a href="#fitur" class="text-slate-600 hover:text-blue-600 font-medium transition">Fitur</a>
-                    <a href="#tentang" class="text-slate-600 hover:text-blue-600 font-medium transition">Tentang</a>
-                    <a href="#kontak" class="text-slate-600 hover:text-blue-600 font-medium transition">Kontak</a>
-
-                    @auth
-                        @php
-                            $dashboardUrl = '/dashboard';
-                            if(auth()->user()->role == 'superadmin') $dashboardUrl = route('superadmin.dashboard');
-                            if(auth()->user()->role == 'admin') $dashboardUrl = route('admin.dashboard');
-                            if(auth()->user()->role == 'user') $dashboardUrl = route('users.dashboard.index');
-                        @endphp
-                        <a href="{{ $dashboardUrl }}" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:shadow-xl transition shadow-lg shadow-blue-500/30">
-                            Dashboard
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:shadow-xl transition shadow-lg shadow-blue-500/30">
-                            Masuk
-                        </a>
-                    @endauth
-                </div>
-
-                <!-- Mobile Button -->
-                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-slate-700">
-                    <svg class="w-7 h-7" x-show="!mobileMenuOpen" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                    <svg class="w-7 h-7" x-show="mobileMenuOpen" x-cloak fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- Mobile Menu -->
-        <div x-show="mobileMenuOpen" x-cloak x-transition class="md:hidden bg-white/95 backdrop-blur-xl border-t border-slate-200 shadow-xl">
-            <div class="px-4 py-5 space-y-2">
-                <a href="#organisasi" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100">Organisasi</a>
-                <a href="#fitur" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100">Fitur</a>
-                <a href="#tentang" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100">Tentang</a>
-                <a href="#kontak" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100">Kontak</a>
-                @auth
-                    <a href="{{ url('/') }}" class="block px-4 py-3 rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600">Dashboard</a>
-                @else
-                    <a href="{{ route('login') }}" class="block px-4 py-3 rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600">Masuk</a>
-                @endauth
-            </div>
-        </div>
-    </nav>
-
-    <!-- Hero -->
-    <section class="relative overflow-hidden pt-32 lg:pt-40 pb-24 lg:pb-32">
-        <div class="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-indigo-50"></div>
-        <div class="absolute -top-24 -left-20 w-72 h-72 bg-blue-300/30 rounded-full blur-3xl"></div>
-        <div class="absolute top-10 right-0 w-96 h-96 bg-indigo-300/20 rounded-full blur-3xl"></div>
-
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-14 items-center">
-                <div class="text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white shadow-sm border border-blue-100 text-sm font-medium text-blue-700 mb-6">
-                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                        Website resmi organisasi & ekstrakurikuler sekolah
-                    </div>
-
-                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-tight">
-                        Temukan
-                        <span class="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent">
-                            Organisasi Sekolah
-                        </span>
-                        yang Sesuai dengan Minatmu
-                    </h1>
-
-                    <p class="mt-6 text-lg md:text-xl text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                        MyEkskul adalah portal pusat informasi semua organisasi dan ekstrakurikuler di sekolah. Siswa dapat melihat profil organisasi, jumlah anggota, program kerja, serta melakukan pendaftaran secara online dengan mudah.
-                    </p>
-
-                    <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                        <a href="#organisasi"
-                           class="inline-flex items-center justify-center px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-xl shadow-blue-500/30 hover:scale-[1.02] transition">
-                            Jelajahi Organisasi
-                        </a>
-
-                        <a href="#fitur"
-                           class="inline-flex items-center justify-center px-8 py-4 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition font-semibold">
-                            Pelajari Lebih Lanjut
-                        </a>
-                    </div>
-
-                    <div class="mt-10 grid grid-cols-3 gap-6 max-w-xl mx-auto lg:mx-0">
-                        <div>
-                            <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900">20+</h3>
-                            <p class="text-sm text-slate-500 mt-1">Organisasi aktif</p>
+                        <div class="company-badge mb-4">
+                            <i class="bi bi-mortarboard-fill me-2"></i>
+                            <span class="badge-text" data-badge-text="Portal Resmi Ekstrakurikuler">Portal Resmi
+                                Ekstrakurikuler</span>
                         </div>
-                        <div>
-                            <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900">500+</h3>
-                            <p class="text-sm text-slate-500 mt-1">Anggota terdaftar</p>
-                        </div>
-                        <div>
-                            <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900">Online</h3>
-                            <p class="text-sm text-slate-500 mt-1">Pendaftaran mudah</p>
+
+                        <h1 class="mb-4">
+                            Kembangkan Potensi <br>
+                            Minat & Bakat <br>
+                            <span class="accent-text">Bersama Kami</span>
+                        </h1>
+
+                        <p class="mb-4 mb-md-5">
+                            Wadah terbaik bagi para siswa untuk mengeksplorasi kemampuan, melatih jiwa kepemimpinan,
+                            dan mengukir prestasi di luar jam pelajaran akademik. Temukan passion-mu sekarang!
+                        </p>
+
+                        <div class="hero-buttons">
+                            <a href="{{ route('login') }}" class="btn btn-primary me-0 me-sm-2 mx-1">Daftar</a>
+                            <a href="{{ route('cari-anggota') }}" class="btn btn-link mt-2 mt-sm-0">
+                                <i class="bi bi-search me-1"></i>
+                                Cari Anggota
+                            </a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Hero Card Preview -->
-                <div class="relative">
-                    <div class="absolute -inset-4 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-[2rem] blur-2xl opacity-20"></div>
+                <div class="col-lg-6">
+                    <div class="hero-image" data-aos="zoom-out" data-aos-delay="300">
+                        <img src="assets/img/myekskul2.png" alt="Ilustrasi Ekstrakurikuler" class="img-fluid">
+                    </div>
+                </div>
+            </div>
 
-                    <div class="relative bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden">
-                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div class="row stats-row gy-4 mt-5 justify-content-center" data-aos="fade-up" data-aos-delay="500">
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ number_format($jumlahAnggota ?? 0, 0, ',', '.') }}+</h4>
+                            <p class="mb-0">Total Peserta</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ number_format($jumlahOrganisasi ?? 0, 0, ',', '.') }}</h4>
+                            <p class="mb-0">Total Organisasi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ number_format($jumlahKegiatan ?? 0, 0, ',', '.') }}+</h4>
+                            <p class="mb-0">Total Kegiatan</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="ekskul" class="services section light-background">
+
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Ekstrakurikuler</h2>
+            <p>Wadah bagi para siswa untuk mengembangkan minat, bakat, dan potensi diri di luar jam pelajaran
+                akademik.</p>
+        </div>
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row g-4 stagger-group" data-stagger="ekskul">
+                @forelse($ekskulList as $ekskul)
+                    <div class="col-lg-6">
+                        <div class="service-card d-flex h-100 stagger-item">
+                            <div class="icon flex-shrink-0">
+                                @if (!empty($ekskul->profil?->foto_path))
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::url($ekskul->profil->foto_path) }}"
+                                        alt="Logo {{ $ekskul->profil?->nama ?? $ekskul->nama }}"
+                                        class="w-100 h-100 rounded object-fit-cover">
+                                @else
+                                    <i class="bi bi-collection"></i>
+                                @endif
+                            </div>
                             <div>
-                                <h3 class="font-bold text-slate-900">Daftar Organisasi Sekolah</h3>
-                                <p class="text-sm text-slate-500">Eksplorasi minat, bakat, dan komunitasmu</p>
-                            </div>
-                            <div class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
-                                Aktif
-                            </div>
-                        </div>
-
-                        <div class="p-5 space-y-4 bg-slate-50">
-                            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center justify-between">
-                                <div>
-                                    <h4 class="font-bold text-slate-900">OSIS</h4>
-                                    <p class="text-sm text-slate-500">Kepemimpinan & organisasi sekolah</p>
+                                <h3>{{ $ekskul->profil?->nama ?? $ekskul->nama }}</h3>
+                                <p>{{ $ekskul->profil?->alamat ?: 'Alamat belum tersedia.' }}</p>
+                                <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+                                    <span><i class="bi bi-envelope me-1"></i>{{ $ekskul->profil?->email ?: '-' }}</span>
+                                    <span><i class="bi bi-whatsapp me-1"></i>{{ $ekskul->profil?->no_wa ?: '-' }}</span>
                                 </div>
-                                <div class="text-right">
-                                    <p class="text-sm font-semibold text-blue-600">48 Anggota</p>
-                                    <p class="text-xs text-slate-400">Pendaftaran dibuka</p>
-                                </div>
-                            </div>
-
-                            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center justify-between">
-                                <div>
-                                    <h4 class="font-bold text-slate-900">Pramuka</h4>
-                                    <p class="text-sm text-slate-500">Kemandirian & kedisiplinan</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-sm font-semibold text-blue-600">72 Anggota</p>
-                                    <p class="text-xs text-slate-400">Pendaftaran dibuka</p>
-                                </div>
-                            </div>
-
-                            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center justify-between">
-                                <div>
-                                    <h4 class="font-bold text-slate-900">PMR</h4>
-                                    <p class="text-sm text-slate-500">Kesehatan & kepedulian sosial</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-sm font-semibold text-blue-600">35 Anggota</p>
-                                    <p class="text-xs text-slate-400">Pendaftaran dibuka</p>
-                                </div>
-                            </div>
-
-                            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center justify-between">
-                                <div>
-                                    <h4 class="font-bold text-slate-900">Klub IT</h4>
-                                    <p class="text-sm text-slate-500">Teknologi & kreativitas digital</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-sm font-semibold text-blue-600">27 Anggota</p>
-                                    <p class="text-xs text-slate-400">Pendaftaran dibuka</p>
-                                </div>
+                                <a href="{{ route('ekskul.detail', $ekskul->id) }}" class="read-more">
+                                    Profil <i class="bi bi-arrow-right"></i>
+                                </a>
                             </div>
                         </div>
                     </div>
-
-                    <div class="hidden sm:flex absolute -bottom-6 -left-6 bg-white rounded-2xl shadow-xl border border-slate-100 px-5 py-4 items-center gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
+                @empty
+                    <div class="col-12">
+                        <div class="alert alert-light border text-center mb-0">
+                            Belum ada ekstrakurikuler yang ditampilkan saat ini.
                         </div>
-                        <div>
-                            <p class="font-semibold text-slate-900">Pendaftaran Online</p>
-                            <p class="text-sm text-slate-500">Lebih praktis untuk semua siswa</p>
+                    </div>
+                @endforelse
+            </div>
+            <div class="text-center mt-4">
+                <a href="{{ route('ekskul.index') }}" class="btn btn-primary">Lihat semua ekstrakurikuler</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="kegiatan" class="services section">
+
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Daftar Kegiatan</h2>
+            <p>Agenda terbaru dan kegiatan ekstrakurikuler yang bisa kamu ikuti.</p>
+        </div>
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+            <div class="row g-4 stagger-group" data-stagger="kegiatan">
+                @forelse($agendaKegiatan as $kegiatan)
+                    <div class="col-lg-6">
+                        <div class="service-card d-flex h-100 stagger-item">
+                            <div class="icon flex-shrink-0">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <h3 class="mb-0">{{ $kegiatan->nama }}</h3>
+                                    @if ($kegiatan->tanggalmulai)
+                                        <span class="badge text-bg-light">{{ $kegiatan->status_label }}</span>
+                                    @endif
+                                </div>
+                                <p class="mb-2">
+                                    <i class="bi bi-clock me-2"></i>
+                                    {{ $kegiatan->tanggalmulai ? $kegiatan->tanggalmulai->format('d M Y') : '-' }}
+                                    @if ($kegiatan->tanggalselesai)
+                                        &ndash; {{ $kegiatan->tanggalselesai->format('d M Y') }}
+                                    @endif
+                                </p>
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    {{ $kegiatan->lokasi ?: 'Lokasi menyesuaikan' }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-people me-2"></i>
+                                    {{ $kegiatan->organisasi->nama ?? 'Organisasi' }}
+                                </p>
+                                <a href="{{ route('kegiatan.detail', $kegiatan->id) }}" class="read-more mt-3">
+                                    Detail <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="alert alert-light border text-center mb-0">
+                            Belum ada kegiatan yang ditampilkan saat ini.
+                        </div>
+                    </div>
+                @endforelse
+            </div>
+            <div class="text-center mt-4">
+                <a href="{{ route('kegiatan.index') }}" class="btn btn-primary">Lihat semua kegiatan</a>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Faq Section -->
+    <section class="faq-9 faq section light-background" id="faq">
+
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-5" data-aos="fade-up">
+                    <h2 class="faq-title">Punya Pertanyaan? Cek FAQ Kami</h2>
+                    <p class="faq-description">Temukan jawaban cepat untuk pertanyaan umum seputar pendaftaran,
+                        jadwal kegiatan, dan keanggotaan ekstrakurikuler di portal kami.</p>
+                    <div class="faq-arrow d-none d-lg-block" data-aos="fade-up" data-aos-delay="200">
+                        <svg class="faq-arrow" width="200" height="211" viewBox="0 0 200 211" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M198.804 194.488C189.279 189.596 179.529 185.52 169.407 182.07L169.384 182.049C169.227 181.994 169.07 181.939 168.912 181.884C166.669 181.139 165.906 184.546 167.669 185.615C174.053 189.473 182.761 191.837 189.146 195.695C156.603 195.912 119.781 196.591 91.266 179.049C62.5221 161.368 48.1094 130.695 56.934 98.891C84.5539 98.7247 112.556 84.0176 129.508 62.667C136.396 53.9724 146.193 35.1448 129.773 30.2717C114.292 25.6624 93.7109 41.8875 83.1971 51.3147C70.1109 63.039 59.63 78.433 54.2039 95.0087C52.1221 94.9842 50.0776 94.8683 48.0703 94.6608C30.1803 92.8027 11.2197 83.6338 5.44902 65.1074C-1.88449 41.5699 14.4994 19.0183 27.9202 1.56641C28.6411 0.625793 27.2862 -0.561638 26.5419 0.358501C13.4588 16.4098 -0.221091 34.5242 0.896608 56.5659C1.8218 74.6941 14.221 87.9401 30.4121 94.2058C37.7076 97.0203 45.3454 98.5003 53.0334 98.8449C47.8679 117.532 49.2961 137.487 60.7729 155.283C87.7615 197.081 139.616 201.147 184.786 201.155L174.332 206.827C172.119 208.033 174.345 211.287 176.537 210.105C182.06 207.125 187.582 204.122 193.084 201.144C193.346 201.147 195.161 199.887 195.423 199.868C197.08 198.548 193.084 201.144 195.528 199.81C196.688 199.192 197.846 198.552 199.006 197.935C200.397 197.167 200.007 195.087 198.804 194.488ZM60.8213 88.0427C67.6894 72.648 78.8538 59.1566 92.1207 49.0388C98.8475 43.9065 106.334 39.2953 114.188 36.1439C117.295 34.8947 120.798 33.6609 124.168 33.635C134.365 33.5511 136.354 42.9911 132.638 51.031C120.47 77.4222 86.8639 93.9837 58.0983 94.9666C58.8971 92.6666 59.783 90.3603 60.8213 88.0427Z"
+                                fill="currentColor"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="col-lg-7" data-aos="fade-up" data-aos-delay="300">
+                    <div class="faq-container stagger-group" data-stagger="faq">
+
+                        <div class="faq-item faq-active stagger-item">
+                            <h3>Bagaimana cara mendaftar menjadi anggota ekstrakurikuler?</h3>
+                            <div class="faq-content">
+                                <p>Anda dapat mendaftar secara online melalui portal ini. Cukup klik tombol "Login
+                                    Member", masuk menggunakan akun siswa Anda, lalu pilih ekstrakurikuler yang
+                                    diminati pada menu pendaftaran yang tersedia.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div>
+                        <div class="faq-item stagger-item">
+                            <h3>Apakah saya boleh mengikuti lebih dari satu ekstrakurikuler?</h3>
+                            <div class="faq-content">
+                                <p>Tentu saja boleh! Siswa diperbolehkan mengikuti maksimal 2 (dua) ekstrakurikuler
+                                    sekaligus, dengan syarat jadwal kegiatan keduanya tidak saling bentrok dan tidak
+                                    mengganggu waktu belajar akademik Anda.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div>
+                        <div class="faq-item stagger-item">
+                            <h3>Bagaimana cara mengecek Nomor Tanda Anggota (NTA) saya?</h3>
+                            <div class="faq-content">
+                                <p>NTA Anda akan otomatis diterbitkan setelah pendaftaran disetujui. Anda dapat
+                                    mengeceknya dengan menggunakan fitur "Cari Anggota" di halaman utama portal ini,
+                                    atau dengan melihat langsung pada halaman profil dashboard Anda.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div>
+                        <div class="faq-item stagger-item">
+                            <h3>Apakah ada biaya pendaftaran untuk ikut organisasi/ekskul?</h3>
+                            <div class="faq-content">
+                                <p>Secara umum, pihak sekolah tidak memungut biaya pendaftaran. Namun, untuk
+                                    beberapa ekstrakurikuler tertentu, mungkin ada kesepakatan iuran kas bulanan
+                                    antar anggota untuk membiayai keperluan operasional atau perlengkapan khusus.
+                                </p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div>
+                        <div class="faq-item stagger-item">
+                            <h3>Bagaimana jika saya ingin berhenti atau pindah ekstrakurikuler?</h3>
+                            <div class="faq-content">
+                                <p>Perpindahan atau pengunduran diri dari ekstrakurikuler idealnya dilakukan pada
+                                    masa awal semester. Anda diwajibkan untuk melapor kepada Pembina Ekstrakurikuler
+                                    terkait dan mengajukan permohonan melalui sistem portal.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
+                        </div>
+                        <div class="faq-item stagger-item">
+                            <h3>Di mana saya bisa melihat jadwal kegiatan rutin mingguan?</h3>
+                            <div class="faq-content">
+                                <p>Seluruh jadwal kegiatan ekstrakurikuler akan terus diperbarui dan dapat Anda
+                                    pantau langsung melalui menu "Jadwal Kegiatan" di dalam dashboard portal setelah
+                                    Anda resmi berstatus sebagai anggota aktif.</p>
+                            </div>
+                            <i class="faq-toggle bi bi-chevron-right"></i>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
 
-    <!-- Organisasi Preview -->
-    <section id="organisasi" class="py-24 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center mb-16">
-                <span class="inline-block text-sm font-semibold tracking-widest text-blue-600 uppercase">Profil Organisasi</span>
-                <h2 class="mt-3 text-3xl md:text-4xl font-black tracking-tight text-slate-900">
-                    Semua Organisasi dalam Satu Website
-                </h2>
-                <p class="mt-4 text-lg text-slate-600">
-                    Setiap organisasi memiliki halaman profil yang berisi informasi lengkap untuk membantu siswa mengenal dan memilih kegiatan yang sesuai.
-                </p>
-            </div>
+    <!-- Call To Action 2 Section -->
+    <section id="call-to-action-2" class="call-to-action-2 section dark-background">
 
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="rounded-3xl bg-slate-50 border border-slate-200 p-6 hover:shadow-xl transition">
-                    <div class="text-4xl mb-4">🎯</div>
-                    <h3 class="text-xl font-bold text-slate-900">OSIS</h3>
-                    <p class="text-sm text-slate-500 mt-2">48 anggota</p>
-                    <p class="text-slate-600 mt-4 text-sm leading-relaxed">Wadah kepemimpinan siswa untuk menjalankan program sekolah dan membangun karakter organisasi.</p>
-                    <a href="#" class="inline-block mt-5 text-blue-600 font-semibold text-sm">Lihat profil →</a>
+        <div class="container">
+            <div class="row justify-content-center align-items-center" data-aos="zoom-in" data-aos-delay="100">
+
+                <div class="col-xl-3 col-lg-4 text-center mb-4 mb-lg-0">
+                    <img src="{{ asset('images/logo/cartun.png') }}" alt="Maskot Organisasi" class="img-fluid"
+                        style="max-height: 250px; filter: drop-shadow(0px 0px 15px rgba(255,255,255,0.2));">
                 </div>
 
-                <div class="rounded-3xl bg-slate-50 border border-slate-200 p-6 hover:shadow-xl transition">
-                    <div class="text-4xl mb-4">🏕️</div>
-                    <h3 class="text-xl font-bold text-slate-900">Pramuka</h3>
-                    <p class="text-sm text-slate-500 mt-2">72 anggota</p>
-                    <p class="text-slate-600 mt-4 text-sm leading-relaxed">Melatih kemandirian, disiplin, kerja sama, dan semangat kebersamaan di lingkungan sekolah.</p>
-                    <a href="#" class="inline-block mt-5 text-blue-600 font-semibold text-sm">Lihat profil →</a>
+                <div class="col-xl-7 col-lg-8">
+                    <div class="text-center text-lg-start">
+                        <h3>Siap Berkontribusi untuk Sekolah?</h3>
+                        <p>Jangan lewatkan kesempatan untuk mengasah jiwa kepemimpinanmu. Jadilah bagian dari
+                            penggerak perubahan dan ciptakan momen tak terlupakan di masa sekolah bersama kami!</p>
+                        <a class="cta-btn" href="#">Daftar Sekarang</a>
+                    </div>
                 </div>
 
-                <div class="rounded-3xl bg-slate-50 border border-slate-200 p-6 hover:shadow-xl transition">
-                    <div class="text-4xl mb-4">🚑</div>
-                    <h3 class="text-xl font-bold text-slate-900">PMR</h3>
-                    <p class="text-sm text-slate-500 mt-2">35 anggota</p>
-                    <p class="text-slate-600 mt-4 text-sm leading-relaxed">Fokus pada kesehatan, pertolongan pertama, dan kegiatan kemanusiaan di sekolah maupun luar sekolah.</p>
-                    <a href="#" class="inline-block mt-5 text-blue-600 font-semibold text-sm">Lihat profil →</a>
-                </div>
-
-                <div class="rounded-3xl bg-slate-50 border border-slate-200 p-6 hover:shadow-xl transition">
-                    <div class="text-4xl mb-4">💻</div>
-                    <h3 class="text-xl font-bold text-slate-900">Klub IT</h3>
-                    <p class="text-sm text-slate-500 mt-2">27 anggota</p>
-                    <p class="text-slate-600 mt-4 text-sm leading-relaxed">Tempat siswa belajar coding, desain, multimedia, dan teknologi digital yang relevan dengan masa kini.</p>
-                    <a href="#" class="inline-block mt-5 text-blue-600 font-semibold text-sm">Lihat profil →</a>
-                </div>
             </div>
         </div>
-    </section>
 
-    <!-- Fitur -->
-    <section id="fitur" class="py-24 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center mb-16">
-                <span class="inline-block text-sm font-semibold tracking-widest text-blue-600 uppercase">Fitur Website</span>
-                <h2 class="mt-3 text-3xl md:text-4xl font-black tracking-tight text-slate-900">
-                    Bukan Sekadar Informasi, Tapi Juga Tempat Bergabung
-                </h2>
-                <p class="mt-4 text-lg text-slate-600">
-                    MyEkskul memudahkan siswa mengenal organisasi, melihat statistik anggota, dan langsung melakukan pendaftaran online.
-                </p>
-            </div>
+    </section><!-- /Call To Action 2 Section -->
 
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">Profil Organisasi Lengkap</h3>
-                    <p class="text-slate-600">Setiap organisasi memiliki halaman khusus yang menampilkan deskripsi, visi misi, kegiatan, pengurus, dan pembina.</p>
-                </div>
+    <!-- Contact Section -->
+    <section id="contact" class="contact section light-background">
 
-                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">Jumlah Anggota</h3>
-                    <p class="text-slate-600">Siswa dapat melihat jumlah anggota aktif di setiap organisasi sebagai informasi tambahan sebelum bergabung.</p>
-                </div>
-
-                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">Pendaftaran Online</h3>
-                    <p class="text-slate-600">Proses pendaftaran dibuat lebih mudah, cepat, dan terpusat langsung melalui website MyEkskul.</p>
-                </div>
-
-                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">Informasi Kegiatan</h3>
-                    <p class="text-slate-600">Website menampilkan agenda, kegiatan rutin, dan program unggulan dari masing-masing organisasi sekolah.</p>
-                </div>
-
-                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">Akses Terpusat</h3>
-                    <p class="text-slate-600">Semua organisasi berada dalam satu platform sehingga siswa tidak perlu mencari informasi dari banyak sumber.</p>
-                </div>
-
-                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 class="text-xl font-bold text-slate-900 mb-3">Mudah Digunakan</h3>
-                    <p class="text-slate-600">Tampilan website dirancang sederhana, modern, dan ramah untuk digunakan oleh siswa, pembina, dan pengurus.</p>
-                </div>
-            </div>
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Kontak Kami</h2>
+            <p>Punya pertanyaan seputar organisasi atau pendaftaran? Jangan ragu untuk menghubungi kami!</p>
         </div>
-    </section>
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-    <!-- Tentang -->
-    <section id="tentang" class="py-24 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-14 items-center">
-                <div>
-                    <span class="text-sm font-semibold uppercase tracking-widest text-blue-600">Tentang MyEkskul</span>
-                    <h2 class="mt-3 text-3xl md:text-4xl font-black tracking-tight text-slate-900">
-                        Satu Portal untuk Semua Komunitas Sekolah
-                    </h2>
-                    <p class="mt-6 text-lg text-slate-600 leading-relaxed">
-                        MyEkskul dibuat untuk menjadi pusat informasi resmi semua organisasi dan ekstrakurikuler di sekolah. Dengan website ini, siswa dapat lebih mudah mengenal kegiatan yang tersedia dan memilih organisasi yang paling sesuai dengan minat, bakat, dan tujuan pengembangan dirinya.
-                    </p>
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <div class="info-box" data-aos="fade-up" data-aos-delay="200">
 
-                    <div class="mt-8 space-y-4">
-                        <div class="flex items-start gap-3">
-                            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mt-0.5">✓</div>
-                            <p class="text-slate-700">Memperkenalkan seluruh organisasi sekolah secara lebih terbuka dan menarik.</p>
+                        <div class="text mb-4">
+                            <h3 class="mt-2">Hubungi Admin</h3>
                         </div>
-                        <div class="flex items-start gap-3">
-                            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mt-0.5">✓</div>
-                            <p class="text-slate-700">Mempermudah siswa menemukan kegiatan yang sesuai dengan minatnya.</p>
+
+                        <div class="info-item" data-aos="fade-up" data-aos-delay="300">
+                            <div class="icon-box">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+                            <div class="content">
+                                <h4>Lokasi Sekretariat</h4>
+                                <p>Gedung Kesiswaan Lt. 1</p>
+                                <p>Simulasi</p>
+                            </div>
                         </div>
-                        <div class="flex items-start gap-3">
-                            <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mt-0.5">✓</div>
-                            <p class="text-slate-700">Menyediakan jalur pendaftaran yang lebih praktis dan efisien.</p>
+
+                        <div class="info-item" data-aos="fade-up" data-aos-delay="400">
+                            <div class="icon-box">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <div class="content">
+                                <h4>WhatsApp</h4>
+                                <p>083119897273</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item" data-aos="fade-up" data-aos-delay="500">
+                            <div class="icon-box">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <div class="content">
+                                <h4>Email Resmi</h4>
+                                <p>sahrilwfc@gmail.com</p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-5">
-                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200">
-                        <h3 class="font-bold text-slate-900 mb-2">Informasi Terbuka</h3>
-                        <p class="text-sm text-slate-600">Semua siswa dapat melihat profil organisasi dan data pentingnya.</p>
-                    </div>
-                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 mt-8">
-                        <h3 class="font-bold text-slate-900 mb-2">Mudah Dijelajahi</h3>
-                        <p class="text-sm text-slate-600">Navigasi sederhana agar siswa cepat menemukan organisasi yang diminati.</p>
-                    </div>
-                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200">
-                        <h3 class="font-bold text-slate-900 mb-2">Mendukung Pendaftaran</h3>
-                        <p class="text-sm text-slate-600">Sistem pendaftaran online terhubung langsung ke organisasi terkait.</p>
-                    </div>
-                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 mt-8">
-                        <h3 class="font-bold text-slate-900 mb-2">Untuk Semua Organisasi</h3>
-                        <p class="text-sm text-slate-600">Cocok untuk OSIS, Pramuka, PMR, Paskibra, Rohis, klub IT, seni, dan lainnya.</p>
+                <div class="col-lg-7">
+                    <div class="contact-form" data-aos="fade-up" data-aos-delay="300">
+                        <h3>Kirim Pesan</h3>
+                        <p>Isi formulir di bawah ini, tim kami akan segera merespons pesanmu.</p>
+
+                        <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up"
+                            data-aos-delay="200">
+                            <div class="row gy-4">
+
+                                <div class="col-md-6">
+                                    <input type="text" name="name" class="form-control" placeholder="Nama Lengkap"
+                                        required="">
+                                </div>
+
+                                <div class="col-md-6 ">
+                                    <input type="email" class="form-control" name="email" placeholder="Email Aktif"
+                                        required="">
+                                </div>
+
+                                <div class="col-12">
+                                    <input type="text" class="form-control" name="subject"
+                                        placeholder="Subjek (Contoh: Tanya Pendaftaran)" required="">
+                                </div>
+
+                                <div class="col-12">
+                                    <textarea class="form-control" name="message" rows="6" placeholder="Tuliskan pesanmu di sini..."
+                                        required=""></textarea>
+                                </div>
+
+                                <div class="col-12 text-center">
+                                    <div class="loading">Memuat...</div>
+                                    <div class="error-message"></div>
+                                    <div class="sent-message">Pesanmu telah terkirim. Terima kasih!</div>
+
+                                    <button type="submit" class="btn btn-primary"
+                                        style="background-color: #0d6efd; color: white; padding: 10px 30px; border-radius: 5px;">Kirim
+                                        Pesan</button>
+                                </div>
+
+                            </div>
+                        </form>
+
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- CTA -->
-    <section class="py-24 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 relative overflow-hidden">
-        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_white,_transparent_30%)]"></div>
-        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 class="text-3xl md:text-5xl font-black text-white tracking-tight mb-6">
-                Yuk, Temukan Organisasi Favoritmu
-            </h2>
-            <p class="text-lg md:text-xl text-blue-100 mb-10">
-                Jelajahi semua organisasi sekolah, pelajari profilnya, lalu daftar secara online melalui MyEkskul.
-            </p>
-            <a href="#organisasi"
-               class="inline-flex items-center px-10 py-4 rounded-full bg-white text-blue-700 font-bold shadow-2xl hover:scale-105 transition">
-                Lihat Organisasi
-            </a>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer id="kontak" class="bg-slate-950 text-slate-300 pt-16 pb-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-3 gap-10 mb-10">
-                <div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold">M</div>
-                        <div>
-                            <h3 class="text-xl font-bold text-white">MyEkskul</h3>
-                            <p class="text-xs text-slate-500">Portal Organisasi Sekolah</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-slate-400 leading-relaxed max-w-sm">
-                        Website pusat informasi dan pendaftaran organisasi sekolah untuk membantu siswa menemukan tempat terbaik dalam mengembangkan minat dan bakat.
-                    </p>
-                </div>
-
-                <div>
-                    <h4 class="text-sm font-semibold tracking-widest uppercase text-white mb-4">Menu</h4>
-                    <ul class="space-y-3 text-sm">
-                        <li><a href="#organisasi" class="hover:text-blue-400 transition">Organisasi</a></li>
-                        <li><a href="#fitur" class="hover:text-blue-400 transition">Fitur</a></li>
-                        <li><a href="#tentang" class="hover:text-blue-400 transition">Tentang</a></li>
-                        <li><a href="{{ route('login') }}" class="hover:text-blue-400 transition">Masuk</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-sm font-semibold tracking-widest uppercase text-white mb-4">Kontak</h4>
-                    <ul class="space-y-4 text-sm text-slate-400">
-                        <li>support@myekskul.com</li>
-                        <li>Website resmi organisasi sekolah</li>
-                        <li>Indonesia</li>
-                    </ul>
-                </div>
             </div>
 
-            <div class="pt-6 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-                <p>&copy; {{ date('Y') }} MyEkskul. All rights reserved.</p>
-                <div class="flex gap-5">
-                    <a href="#" class="hover:text-white transition">Privasi</a>
-                    <a href="#" class="hover:text-white transition">Syarat & Ketentuan</a>
-                </div>
-            </div>
         </div>
-    </footer>
 
-    <style>
-        [x-cloak] { display: none !important; }
-    </style>
-</body>
-</html>
+    </section><!-- /Contact Section -->
+@endsection

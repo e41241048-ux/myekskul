@@ -103,7 +103,7 @@ class RekapController extends Controller
                     ->where('organisasi_id', (int) $authUser->organisasi_id)
                     ->where('semester_id', (int) $semester->id);
 
-                $searchName = ! empty($anggota?->full_name) ? $anggota->full_name : ($authUser->name ?? null);
+                $searchName = ! empty($anggota?->nama_lengkap) ? $anggota->nama_lengkap : ($authUser->name ?? null);
 
                 // match either student_no or full_name (case-insensitive) so admin-entered rows are found
                 $query->where(function ($q) use ($anggota, $searchName) {

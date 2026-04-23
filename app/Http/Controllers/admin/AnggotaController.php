@@ -14,6 +14,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class AnggotaController extends Controller
 {
@@ -27,7 +32,7 @@ class AnggotaController extends Controller
             $perPage = 10;
         }
 
-        $allowedSorts = ['id', 'nta', 'full_name', 'gender', 'kelas', 'jabatan', 'email', 'tanggal_lahir'];
+        $allowedSorts = ['id', 'nta', 'nama_lengkap', 'gender', 'kelas', 'jabatan', 'email', 'tanggal_lahir'];
         $sort = (string) $request->input('sort', 'id');
         $dir = strtolower((string) $request->input('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
@@ -40,7 +45,7 @@ class AnggotaController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nta', 'like', "%{$search}%")
-                    ->orWhere('full_name', 'like', "%{$search}%")
+                    ->orWhere('nama_lengkap', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
             });
         }
@@ -58,7 +63,7 @@ class AnggotaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:255'],
+            'nama_lengkap' => ['required', 'string', 'max:255'],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'gender' => ['required', 'in:Laki-laki,Perempuan'],
             'tanggal_lahir' => ['required', 'date'],
@@ -67,6 +72,16 @@ class AnggotaController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'no_hp' => ['nullable', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8'],
+        ], [
+            // Pesan Kustom Bahasa Indonesia
+            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'gender.required' => 'Jenis kelamin wajib dipilih.',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal harus 8 karakter.',
         ]);
 
         $anggota = DB::transaction(function () use ($validated) {
@@ -74,7 +89,7 @@ class AnggotaController extends Controller
 
             $anggota = Anggota::create([
                 'nta' => $nta,
-                'full_name' => $validated['full_name'],
+                'nama_lengkap' => $validated['nama_lengkap'],
                 'tempat_lahir' => $validated['tempat_lahir'] ?? null,
                 'gender' => $validated['gender'],
                 'tanggal_lahir' => $validated['tanggal_lahir'],
@@ -86,7 +101,7 @@ class AnggotaController extends Controller
             ]);
 
             User::create([
-                'name' => $anggota->full_name,
+                'name' => $anggota->nama_lengkap,
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'role' => 'user',
@@ -97,11 +112,11 @@ class AnggotaController extends Controller
             return $anggota;
         });
 
-        ActivityLogger::log('created', 'Tambah anggota: ' . $anggota->full_name, $anggota);
+        ActivityLogger::log('created', 'Tambah anggota: ' . $anggota->nama_lengkap, $anggota);
 
         return redirect()
             ->route('adminanggota')
-            ->with('success', 'Anggota berhasil ditambahkan: ' . $validated['full_name']);
+            ->with('success', 'Anggota berhasil ditambahkan: ' . $validated['nama_lengkap']);
     }
 
     public function edit(Request $request)
@@ -169,7 +184,7 @@ class AnggotaController extends Controller
     {
         $validated = $request->validate([
             'id' => ['required', 'integer', 'min:1'],
-            'full_name' => ['required', 'string', 'max:255'],
+            'nama_lengkap' => ['required', 'string', 'max:255'],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'gender' => ['required', 'in:Laki-laki,Perempuan'],
             'tanggal_lahir' => ['required', 'date'],
@@ -177,10 +192,23 @@ class AnggotaController extends Controller
             'agama' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
             'no_hp' => ['nullable', 'string', 'max:20'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ], [
+            'email.email' => 'Format email tidak valid.',
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'gender.required' => 'Jenis kelamin wajib dipilih.',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+            'password.min' => 'Password minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         $anggota = DB::transaction(function () use ($validated) {
             $anggota = Anggota::query()->findOrFail((int) $validated['id']);
+
+            $oldEmail = $anggota->email ? (string) $anggota->email : null;
+            $newEmail = isset($validated['email']) && $validated['email'] !== null && $validated['email'] !== ''
+                ? (string) $validated['email']
+                : null;
 
             $jabatanToKeep = $anggota->jabatan ?? 'Anggota';
 
@@ -194,25 +222,67 @@ class AnggotaController extends Controller
 
             $anggota->update([
                 'nta' => $nta,
-                'full_name' => $validated['full_name'],
+                'nama_lengkap' => $validated['nama_lengkap'],
                 'tempat_lahir' => $validated['tempat_lahir'] ?? null,
                 'gender' => $validated['gender'],
                 'tanggal_lahir' => $tanggalLahir,
                 'kelas' => $validated['kelas'] ?? null,
                 'agama' => $validated['agama'] ?? null,
                 'jabatan' => $jabatanToKeep,
-                'email' => $validated['email'] ?? null,
+                'email' => $newEmail,
                 'no_hp' => $validated['no_hp'] ?? null,
             ]);
+
+            // Sync related user account (by email within same organisasi when possible).
+            $user = null;
+            if ($oldEmail) {
+                $userQuery = User::query()->where('email', $oldEmail);
+                if ($anggota->organisasi_id) {
+                    $userQuery->where('organisasi_id', (int) $anggota->organisasi_id);
+                }
+                $user = $userQuery->first();
+            }
+
+            if (! $user && $newEmail) {
+                $userQuery = User::query()->where('email', $newEmail);
+                if ($anggota->organisasi_id) {
+                    $userQuery->where('organisasi_id', (int) $anggota->organisasi_id);
+                }
+                $user = $userQuery->first();
+            }
+
+            if ($user) {
+                $userPayload = [
+                    'name' => $anggota->nama_lengkap,
+                    'no_wa' => $anggota->no_hp,
+                ];
+
+                if ($newEmail && $newEmail !== $user->email) {
+                    $emailInUse = User::query()
+                        ->where('email', $newEmail)
+                        ->where('id', '!=', (int) $user->id)
+                        ->exists();
+
+                    if (! $emailInUse) {
+                        $userPayload['email'] = $newEmail;
+                    }
+                }
+
+                if (! empty($validated['password'])) {
+                    $userPayload['password'] = Hash::make((string) $validated['password']);
+                }
+
+                $user->update($userPayload);
+            }
 
             return $anggota;
         });
 
-        ActivityLogger::log('updated', 'Update anggota: ' . $anggota->full_name, $anggota);
+        ActivityLogger::log('updated', 'Update anggota: ' . $anggota->nama_lengkap, $anggota);
 
         return redirect()
             ->route('adminanggota')
-            ->with('success', 'Anggota berhasil diupdate: ' . $validated['full_name']);
+            ->with('success', 'Anggota berhasil diupdate: ' . $validated['nama_lengkap']);
     }
 
     public function destroy(Request $request)
@@ -222,7 +292,7 @@ class AnggotaController extends Controller
         ]);
 
         $anggota = Anggota::query()->findOrFail((int) $validated['id']);
-        $name = $anggota->full_name;
+        $name = $anggota->nama_lengkap;
         ActivityLogger::log('deleted', 'Hapus anggota: ' . $name, $anggota);
         $anggota->delete();
 
@@ -241,14 +311,280 @@ class AnggotaController extends Controller
         $results = Anggota::query()
             ->where(function ($query) use ($q) {
                 $query->where('nta', 'like', "%{$q}%")
-                    ->orWhere('full_name', 'like', "%{$q}%")
+                    ->orWhere('nama_lengkap', 'like', "%{$q}%")
                     ->orWhere('email', 'like', "%{$q}%");
             })
-            ->orderBy('full_name')
+            ->orderBy('nama_lengkap')
             ->limit(10)
-            ->get(['id', 'nta', 'full_name', 'tempat_lahir', 'gender', 'tanggal_lahir', 'kelas', 'agama', 'jabatan', 'email', 'no_hp']);
+            ->get(['id', 'nta', 'nama_lengkap', 'tempat_lahir', 'gender', 'tanggal_lahir', 'kelas', 'agama', 'jabatan', 'email', 'no_hp']);
 
         return response()->json($results);
+    }
+
+    public function downloadTemplate()
+    {
+        $headers = [
+            'nama_lengkap',
+            'jenis_kelamin',
+            'tanggal_lahir',
+            'tempat_lahir',
+            'kelas',
+            'agama',
+            'jabatan',
+            'email',
+            'no_hp',
+            'alamat',
+        ];
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Anggota');
+
+        $sheet->fromArray($headers, null, 'A1');
+
+        $lastCol = Coordinate::stringFromColumnIndex(count($headers));
+        $sheet->getStyle('A1:' . $lastCol . '1')->getFont()->setBold(true);
+        $sheet->freezePane('A2');
+
+        for ($i = 1; $i <= count($headers); $i++) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($i))->setAutoSize(true);
+        }
+
+        $writer = new Xlsx($spreadsheet);
+        $fileName = 'template_anggota.xlsx';
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function importExcel(Request $request)
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'max:5120', 'mimes:xlsx,xls,csv'],
+        ]);
+
+        $file = $request->file('file');
+        $spreadsheet = IOFactory::load($file->getRealPath());
+        $sheet = $spreadsheet->getActiveSheet();
+        $rows = $sheet->toArray(null, true, true, true);
+
+        if (count($rows) < 2) {
+            return redirect()
+                ->route('adminanggota')
+                ->with('success', 'File tidak berisi data untuk diimport.');
+        }
+
+        $normalizeHeader = static function ($value): string {
+            $value = strtolower(trim((string) $value));
+            $value = str_replace([' ', '-'], '_', $value);
+            $value = preg_replace('/_+/', '_', $value) ?? $value;
+            return trim($value, '_');
+        };
+
+        $headerRow = $rows[1] ?? [];
+        $rawHeaderMap = [];
+        foreach ($headerRow as $col => $header) {
+            $key = $normalizeHeader($header);
+            if ($key !== '') {
+                $rawHeaderMap[$key] = $col;
+            }
+        }
+
+        $headerAliases = [
+            'nama_lengkap' => 'nama_lengkap',
+            'nama' => 'nama_lengkap',
+            'full_name' => 'nama_lengkap',
+            'fullname' => 'nama_lengkap',
+
+            'jenis_kelamin' => 'gender',
+            'kelamin' => 'gender',
+            'gender' => 'gender',
+
+            'tanggal_lahir' => 'tanggal_lahir',
+            'tgl_lahir' => 'tanggal_lahir',
+            'tanggal_lhr' => 'tanggal_lahir',
+            'birth_date' => 'tanggal_lahir',
+        ];
+
+        $headerMap = [];
+        foreach ($rawHeaderMap as $key => $col) {
+            $canonical = $headerAliases[$key] ?? $key;
+            if (! isset($headerMap[$canonical])) {
+                $headerMap[$canonical] = $col;
+            }
+        }
+
+        $requiredHeaders = ['nama_lengkap', 'gender', 'tanggal_lahir'];
+        foreach ($requiredHeaders as $requiredHeader) {
+            if (! array_key_exists($requiredHeader, $headerMap)) {
+                $friendly = match ($requiredHeader) {
+                    'nama_lengkap' => 'nama_lengkap',
+                    'gender' => 'jenis_kelamin',
+                    default => $requiredHeader,
+                };
+
+                return back()->withErrors([
+                    'file' => 'Kolom wajib tidak ditemukan: ' . $friendly . '. Silakan download template terlebih dahulu.',
+                ]);
+            }
+        }
+
+        $imported = 0;
+        $updated = 0;
+        $skipped = 0;
+        $errorMessages = [];
+
+        DB::beginTransaction();
+        try {
+            foreach ($rows as $rowIndex => $row) {
+                if ($rowIndex === 1) {
+                    continue;
+                }
+
+                $get = static function (array $row, array $headerMap, string $key) {
+                    if (! isset($headerMap[$key])) {
+                        return null;
+                    }
+                    return $row[$headerMap[$key]] ?? null;
+                };
+
+                $fullName = trim((string) $get($row, $headerMap, 'nama_lengkap'));
+                $genderRaw = trim((string) $get($row, $headerMap, 'gender'));
+                $tanggalLahirRaw = $get($row, $headerMap, 'tanggal_lahir');
+
+                if ($fullName === '' && $genderRaw === '' && ($tanggalLahirRaw === null || $tanggalLahirRaw === '')) {
+                    // allow completely empty rows at bottom
+                    continue;
+                }
+
+                if ($fullName === '') {
+                    $skipped++;
+                    $errorMessages[] = "Baris {$rowIndex}: nama_lengkap wajib diisi.";
+                    continue;
+                }
+
+                $gender = null;
+                $genderLower = strtolower($genderRaw);
+                if (in_array($genderLower, ['l', 'laki', 'laki-laki', 'lakilaki', 'male', 'm'], true)) {
+                    $gender = 'Laki-laki';
+                } elseif (in_array($genderLower, ['p', 'perempuan', 'female', 'f'], true)) {
+                    $gender = 'Perempuan';
+                } elseif (in_array($genderRaw, ['Laki-laki', 'Perempuan'], true)) {
+                    $gender = $genderRaw;
+                }
+
+                if ($gender === null) {
+                    $skipped++;
+                    $errorMessages[] = "Baris {$rowIndex}: gender harus 'Laki-laki' atau 'Perempuan'.";
+                    continue;
+                }
+
+                $tanggalLahir = null;
+                try {
+                    if (is_numeric($tanggalLahirRaw)) {
+                        $tanggalLahir = ExcelDate::excelToDateTimeObject((float) $tanggalLahirRaw)
+                            ->format('Y-m-d');
+                    } else {
+                        $tanggalLahirRawString = trim((string) $tanggalLahirRaw);
+                        if ($tanggalLahirRawString !== '') {
+                            $tanggalLahir = Carbon::parse($tanggalLahirRawString)->toDateString();
+                        }
+                    }
+                } catch (\Throwable) {
+                    $tanggalLahir = null;
+                }
+
+                if (! $tanggalLahir) {
+                    $skipped++;
+                    $errorMessages[] = "Baris {$rowIndex}: tanggal_lahir tidak valid (format disarankan YYYY-MM-DD).";
+                    continue;
+                }
+
+                $email = trim((string) $get($row, $headerMap, 'email'));
+                if ($email === '') {
+                    $email = null;
+                }
+                if ($email !== null && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $skipped++;
+                    $errorMessages[] = "Baris {$rowIndex}: email tidak valid.";
+                    continue;
+                }
+
+                $payload = [
+                    'nama_lengkap' => $fullName,
+                    'gender' => $gender,
+                    'tanggal_lahir' => $tanggalLahir,
+                    'tempat_lahir' => ($tmp = trim((string) $get($row, $headerMap, 'tempat_lahir'))) !== '' ? $tmp : null,
+                    'kelas' => ($tmp = trim((string) $get($row, $headerMap, 'kelas'))) !== '' ? $tmp : null,
+                    'agama' => ($tmp = trim((string) $get($row, $headerMap, 'agama'))) !== '' ? $tmp : null,
+                    'jabatan' => ($tmp = trim((string) $get($row, $headerMap, 'jabatan'))) !== '' ? $tmp : 'Anggota',
+                    'email' => $email,
+                    'no_hp' => ($tmp = trim((string) $get($row, $headerMap, 'no_hp'))) !== '' ? $tmp : null,
+                    'alamat' => ($tmp = trim((string) $get($row, $headerMap, 'alamat'))) !== '' ? $tmp : null,
+                ];
+
+                $anggota = null;
+                if ($email !== null) {
+                    $anggota = Anggota::query()->where('email', $email)->first();
+                }
+
+                if ($anggota) {
+                    $anggota->update($payload);
+                    $updated++;
+                } else {
+                    if ($email !== null && User::query()->where('email', $email)->exists()) {
+                        $skipped++;
+                        $errorMessages[] = "Baris {$rowIndex}: email sudah digunakan di user lain.";
+                        continue;
+                    }
+
+                    $nta = $this->generateNtaFromTanggalLahir($tanggalLahir);
+                    $anggota = Anggota::create(array_merge($payload, [
+                        'nta' => $nta,
+                    ]));
+                    $imported++;
+                }
+
+                if ($email !== null) {
+                    $userQuery = User::query()->where('email', $email);
+                    if ($anggota->organisasi_id) {
+                        $userQuery->where('organisasi_id', (int) $anggota->organisasi_id);
+                    }
+                    $existingUser = $userQuery->first();
+
+                    if (! $existingUser) {
+                        User::create([
+                            'name' => $anggota->nama_lengkap,
+                            'email' => $email,
+                            'password' => Hash::make((string) $anggota->nta),
+                            'role' => 'user',
+                            'organisasi_id' => $anggota->organisasi_id,
+                            'no_wa' => $anggota->no_hp,
+                        ]);
+                    }
+                }
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        $summary = "Import anggota selesai. Baru: {$imported}, update: {$updated}, skip: {$skipped}.";
+        if (count($errorMessages) > 0) {
+            $preview = array_slice($errorMessages, 0, 3);
+            $summary .= ' Contoh error: ' . implode(' | ', $preview);
+        }
+
+        ActivityLogger::log('imported', $summary);
+
+        return redirect()
+            ->route('adminanggota')
+            ->with('success', $summary);
     }
 
     private function generateNtaFromTanggalLahir(string $tanggalLahir, ?int $excludeId = null): string

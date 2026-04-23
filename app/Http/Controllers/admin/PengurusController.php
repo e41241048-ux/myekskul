@@ -40,30 +40,11 @@ class PengurusController extends Controller
     public function create()
     {
         $anggota = Anggota::query()
-            ->orderBy('full_name')
-            ->get(['id', 'nta', 'full_name']);
-        // build menuKeyOptions from MenuHelper (exclude rekap)
-        $menuKeyOptions = [];
-        try {
-            $menuGroups = \App\Helpers\MenuHelper::getAdminNavItems();
-            foreach ($menuGroups as $group) {
-                if (!empty($group['key'])) {
-                    $menuKeyOptions[] = \App\Helpers\MenuKeyHelper::normalize($group['key']);
-                }
-                if (!empty($group['subItems']) && is_array($group['subItems'])) {
-                    foreach ($group['subItems'] as $sub) {
-                        if (!empty($sub['key'])) {
-                            $menuKeyOptions[] = \App\Helpers\MenuKeyHelper::normalize($sub['key']);
-                        } elseif (!empty($sub['name'])) {
-                            $menuKeyOptions[] = \App\Helpers\MenuKeyHelper::normalize($sub['name']);
-                        }
-                    }
-                }
-            }
-            $menuKeyOptions = array_values(array_unique(array_filter($menuKeyOptions, fn($k) => stripos($k, 'rekap') === false)));
-        } catch (\Throwable $e) {
-            $menuKeyOptions = [];
-        }
+            ->orderBy('nama_lengkap')
+            ->get(['id', 'nta', 'nama_lengkap']);
+
+        // Hak akses groups (as requested): Data Anggota, Administrasi, Keuangan, Kegiatan
+        $menuKeyOptions = ['dataanggota', 'administrasi', 'keuangan', 'kegiatan'];
 
         return view('admin.pengurus.create', compact('anggota', 'menuKeyOptions'));
     }
@@ -80,7 +61,7 @@ class PengurusController extends Controller
 
             $pengurus = Pengurus::create([
                 'anggota_id' => (int) $anggota->id,
-                'full_name' => (string) $anggota->full_name,
+                'full_name' => (string) $anggota->nama_lengkap,
                 'gender' => (string) $anggota->gender,
                 'position' => (string) $validated['position'],
                 'email' => $anggota->email,
@@ -94,13 +75,58 @@ class PengurusController extends Controller
             // Jika ada menu_key yang dikirim, buat role_menu untuk jabatan ini
             $menuKeys = request()->input('menu_key', []);
             if (is_array($menuKeys) && count($menuKeys) > 0) {
+                $groupToKeys = [
+                    'dataanggota' => ['anggota', 'pengurus', 'penilaian'],
+                    'administrasi' => ['bukuinduk', 'bukutamu', 'bukupeminjaman', 'daftarhadir', 'surat', 'inventaris'],
+                    'keuangan' => ['bukukas', 'iurananggota', 'peminjamankas'],
+                    'kegiatan' => ['kegiatan'],
+                ];
+
+                // Replace previous jabatan-based permissions for these modules
+                $managedKeys = [];
+                foreach ($groupToKeys as $keys) {
+                    foreach ($keys as $k) {
+                        $managedKeys[] = \App\Helpers\MenuKeyHelper::normalize((string) $k);
+                    }
+                }
+                $managedKeys = array_values(array_unique(array_filter($managedKeys)));
+                if (! empty($managedKeys)) {
+                    RoleMenu::query()
+                        ->whereNull('role')
+                        ->whereNull('anggota_id')
+                        ->where('jabatan', $validated['position'])
+                        ->whereIn('menu_key', $managedKeys)
+                        ->delete();
+                }
+
+                $expanded = [];
                 foreach ($menuKeys as $menuKey) {
-                    $key = \App\Helpers\MenuKeyHelper::normalize($menuKey);
-                    RoleMenu::updateOrCreate([
-                        'role' => null,
-                        'jabatan' => $validated['position'],
-                        'menu_key' => $key,
-                    ], ['anggota_id' => null]);
+                    $key = \App\Helpers\MenuKeyHelper::normalize((string) $menuKey);
+                    if ($key === '') {
+                        continue;
+                    }
+
+                    if (isset($groupToKeys[$key])) {
+                        foreach ($groupToKeys[$key] as $k) {
+                            $expanded[] = \App\Helpers\MenuKeyHelper::normalize((string) $k);
+                        }
+                        continue;
+                    }
+
+                    // Backward compatible: allow storing direct module keys
+                    $expanded[] = $key;
+                }
+
+                $expanded = array_values(array_unique(array_filter($expanded)));
+                foreach ($expanded as $key) {
+                    RoleMenu::updateOrCreate(
+                        [
+                            'role' => null,
+                            'jabatan' => $validated['position'],
+                            'menu_key' => $key,
+                        ],
+                        ['anggota_id' => null]
+                    );
                 }
             }
 
@@ -121,10 +147,27 @@ class PengurusController extends Controller
         $pengurus = Pengurus::query()->findOrFail((int) $validated['id']);
 
         $anggota = Anggota::query()
-            ->orderBy('full_name')
-            ->get(['id', 'nta', 'full_name']);
+            ->orderBy('nama_lengkap')
+            ->get(['id', 'nta', 'nama_lengkap']);
 
-        return view('admin.pengurus.edit', compact('pengurus', 'anggota'));
+        $groupToKeys = [
+            'dataanggota' => ['anggota', 'pengurus', 'penilaian'],
+            'administrasi' => ['bukuinduk', 'bukutamu', 'bukupeminjaman', 'daftarhadir', 'surat', 'inventaris'],
+            'keuangan' => ['bukukas', 'iurananggota', 'peminjamankas'],
+            'kegiatan' => ['kegiatan'],
+        ];
+
+        $menuKeyOptions = ['dataanggota', 'administrasi', 'keuangan', 'kegiatan'];
+
+        // Ambil menu_key yang aktif untuk jabatan ini
+        $selectedMenuKeys = \App\Models\RoleMenu::query()
+            ->whereNull('role')
+            ->whereNull('anggota_id')
+            ->where('jabatan', $pengurus->position)
+            ->pluck('menu_key')
+            ->toArray();
+
+        return view('admin.pengurus.edit', compact('pengurus', 'anggota', 'menuKeyOptions', 'selectedMenuKeys', 'groupToKeys'));
     }
 
     public function update(Request $request)
@@ -141,7 +184,7 @@ class PengurusController extends Controller
 
             $pengurus->update([
                 'anggota_id' => (int) $anggota->id,
-                'full_name' => (string) $anggota->full_name,
+                'full_name' => (string) $anggota->nama_lengkap,
                 'gender' => (string) $anggota->gender,
                 'position' => (string) $validated['position'],
                 'email' => $anggota->email,

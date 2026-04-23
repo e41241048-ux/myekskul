@@ -13,22 +13,54 @@ use Illuminate\Http\Request;
 
 class DaftarHadirController extends Controller
 {
-    private function anggotaMembers(): array
+    private function anggotaMembers(string $sort = 'id', string $dir = 'asc', ?int $daftarHadirId = null): array
     {
-        return Anggota::query()
-            ->orderBy('id')
-            ->get(['id', 'nta', 'full_name', 'gender', 'email'])
-            ->map(function (Anggota $anggota) {
-                return [
-                    'id' => $anggota->id,
-                    'nta' => $anggota->nta,
-                    'full_name' => $anggota->full_name,
-                    'gender' => $anggota->gender,
-                    'email' => $anggota->email,
-                    'status' => null,
-                ];
-            })
-            ->all();
+        $dir = strtolower($dir) === 'asc' ? 'asc' : 'desc';
+
+        $allowed = ['id', 'nta', 'full_name', 'nama_lengkap', 'gender', 'email', 'status'];
+        if (! in_array($sort, $allowed, true)) {
+            $sort = 'id';
+        }
+
+        // If sorting by status we need to left join saved items for this daftar hadir to get status values
+        if ($sort === 'status' && $daftarHadirId !== null) {
+            $query = Anggota::query()
+                ->leftJoin('daftar_hadir_items as dhi', function ($join) use ($daftarHadirId) {
+                    $join->on('dhi.member_no', '=', 'anggota.id')
+                        ->where('dhi.daftar_hadir_id', '=', $daftarHadirId);
+                })
+                ->select([
+                    'anggota.id as id',
+                    'anggota.nta as nta',
+                    'anggota.nama_lengkap as nama_lengkap',
+                    'anggota.gender as gender',
+                    'anggota.email as email',
+                    'dhi.status as status',
+                ])
+                ->orderBy('dhi.status', $dir);
+
+            $rows = $query->get();
+        } else {
+            // Map possible sort keys to actual DB columns
+            $column = $sort === 'full_name' ? 'nama_lengkap' : $sort;
+            if ($column !== 'nama_lengkap' && $column !== 'nta' && $column !== 'gender' && $column !== 'email' && $column !== 'id') {
+                $column = 'id';
+            }
+
+            $rows = Anggota::query()->orderBy($column, $dir)->get(['id', 'nta', 'nama_lengkap', 'gender', 'email']);
+        }
+
+        return $rows->map(function ($anggota) {
+            return [
+                'id' => $anggota->id,
+                'nta' => $anggota->nta,
+                // Keep key as full_name because DaftarHadirItem stores full_name.
+                'full_name' => $anggota->nama_lengkap,
+                'gender' => $anggota->gender,
+                'email' => $anggota->email,
+                'status' => isset($anggota->status) && $anggota->status !== null ? $anggota->status : null,
+            ];
+        })->all();
     }
 
     public function index(Request $request)
@@ -60,7 +92,7 @@ class DaftarHadirController extends Controller
     {
         $anggotaRows = Anggota::query()
             ->orderBy('id')
-            ->get(['id', 'nta', 'full_name', 'gender', 'email']);
+            ->get(['id', 'nta', 'nama_lengkap', 'gender', 'email']);
         $range = null;
 
         $query = DaftarHadirItem::query()
@@ -106,15 +138,68 @@ class DaftarHadirController extends Controller
             ->values();
 
         $anggotaRows = collect();
-
         $rekapByMember = collect();
         $range = null;
+        $dates = [];
+        $kehadiran = [];
 
         if ($showResult) {
             $rekapData = $this->getRekapData($bulan);
             $anggotaRows = $rekapData['anggotaRows'];
             $rekapByMember = $rekapData['rekapByMember'];
             $range = $rekapData['range'];
+
+            // Build per-date attendance mapping for the index table
+            $itemsQuery = DaftarHadirItem::query()
+                ->join('daftar_hadirs', 'daftar_hadir_items.daftar_hadir_id', '=', 'daftar_hadirs.id')
+                ->select('daftar_hadirs.tanggal as tanggal', 'daftar_hadir_items.member_no as member_no', 'daftar_hadir_items.status as status');
+
+            if (is_array($range) && isset($range['start']) && isset($range['end'])) {
+                $itemsQuery->whereBetween('daftar_hadirs.tanggal', [$range['start'], $range['end']]);
+            }
+
+            $items = $itemsQuery->orderBy('daftar_hadirs.tanggal', 'asc')->get();
+
+            // If user requested 'all' months, aggregate by month (yearly recap)
+            if (($bulan ?? '') === 'all') {
+                $months = $items->map(function ($it) {
+                    return Carbon::parse($it->tanggal)->format('m');
+                })->unique()->sort()->values()->all();
+
+                $dates = $months;
+
+                // Aggregate hadir count per member per month
+                $kehadiran = [];
+                foreach ($items as $it) {
+                    $mid = (int) $it->member_no;
+                    $mnum = Carbon::parse($it->tanggal)->format('m');
+                    if (! isset($kehadiran[$mid])) {
+                        $kehadiran[$mid] = [];
+                    }
+                    if (! isset($kehadiran[$mid][$mnum])) {
+                        $kehadiran[$mid][$mnum] = 0;
+                    }
+                    if ((string) $it->status === 'Hadir') {
+                        $kehadiran[$mid][$mnum]++;
+                    }
+                }
+            } else {
+                // Extract unique sorted dates
+                $dates = $items->pluck('tanggal')->map(function ($d) {
+                    return (string) $d;
+                })->unique()->values()->all();
+
+                // Map attendance by member and date: [memberId][date] => status
+                $kehadiran = [];
+                foreach ($items as $it) {
+                    $mid = (int) $it->member_no;
+                    $dt = (string) $it->tanggal;
+                    if (! isset($kehadiran[$mid])) {
+                        $kehadiran[$mid] = [];
+                    }
+                    $kehadiran[$mid][$dt] = $it->status;
+                }
+            }
         }
 
         return view('admin.rekapdaftarhadir.index', [
@@ -124,6 +209,8 @@ class DaftarHadirController extends Controller
             'range' => $range,
             'anggotaRows' => $anggotaRows,
             'rekapByMember' => $rekapByMember,
+            'dates' => $dates,
+            'kehadiran' => $kehadiran,
         ]);
     }
 
@@ -136,11 +223,72 @@ class DaftarHadirController extends Controller
         $bulan = $validated['bulan'] ?? '';
         $rekapData = $this->getRekapData($bulan);
 
+        // Build per-date attendance mapping and date list for the PDF
+        $range = $rekapData['range'];
+        $itemsQuery = DaftarHadirItem::query()
+            ->join('daftar_hadirs', 'daftar_hadir_items.daftar_hadir_id', '=', 'daftar_hadirs.id')
+            ->select('daftar_hadirs.tanggal as tanggal', 'daftar_hadir_items.member_no as member_no', 'daftar_hadir_items.status as status');
+
+        if (is_array($range) && isset($range['start']) && isset($range['end'])) {
+            $itemsQuery->whereBetween('daftar_hadirs.tanggal', [$range['start'], $range['end']]);
+        }
+
+        $items = $itemsQuery->orderBy('daftar_hadirs.tanggal', 'asc')->get();
+
+        // Years present in the items (used by the PDF header when bulan=all)
+        $years = $items->pluck('tanggal')->map(function ($d) {
+            return Carbon::parse($d)->format('Y');
+        })->unique()->values()->all();
+
+        // If user requested 'all' months, aggregate by month (yearly recap)
+        if (($bulan ?? '') === 'all') {
+            $months = $items->map(function ($it) {
+                return Carbon::parse($it->tanggal)->format('m');
+            })->unique()->sort()->values()->all();
+
+            $dates = $months;
+
+            // Aggregate hadir count per member per month
+            $kehadiran = [];
+            foreach ($items as $it) {
+                $mid = (int) $it->member_no;
+                $mnum = Carbon::parse($it->tanggal)->format('m');
+                if (! isset($kehadiran[$mid])) {
+                    $kehadiran[$mid] = [];
+                }
+                if (! isset($kehadiran[$mid][$mnum])) {
+                    $kehadiran[$mid][$mnum] = 0;
+                }
+                if ((string) $it->status === 'Hadir') {
+                    $kehadiran[$mid][$mnum]++;
+                }
+            }
+        } else {
+            // Extract unique sorted dates
+            $dates = $items->pluck('tanggal')->map(function ($d) {
+                return (string) $d;
+            })->unique()->values()->all();
+
+            // Map attendance by member and date: [memberId][date] => status
+            $kehadiran = [];
+            foreach ($items as $it) {
+                $mid = (int) $it->member_no;
+                $dt = (string) $it->tanggal;
+                if (! isset($kehadiran[$mid])) {
+                    $kehadiran[$mid] = [];
+                }
+                $kehadiran[$mid][$dt] = $it->status;
+            }
+        }
+
         $pdf = Pdf::loadView('admin.rekapdaftarhadir.pdf', [
             'bulan' => $bulan,
-            'range' => $rekapData['range'],
+            'range' => $range,
             'anggotaRows' => $rekapData['anggotaRows'],
             'rekapByMember' => $rekapData['rekapByMember'],
+            'dates' => $dates,
+            'kehadiran' => $kehadiran,
+            'years' => $years,
         ]);
 
         $filename = 'rekap-daftar-hadir-' . $bulan . '.pdf';
@@ -226,7 +374,10 @@ class DaftarHadirController extends Controller
 
         $daftarHadir = DaftarHadir::query()->findOrFail((int) $validated['id']);
 
-        $members = $this->anggotaMembers();
+        $sort = (string) $request->input('sort', 'id');
+        $dir = strtolower((string) $request->input('dir', 'asc')) === 'asc' ? 'asc' : 'desc';
+
+        $members = $this->anggotaMembers($sort, $dir, $daftarHadir->id);
         $saved = DaftarHadirItem::query()
             ->where('daftar_hadir_id', $daftarHadir->id)
             ->get()
@@ -240,7 +391,7 @@ class DaftarHadirController extends Controller
             return $member;
         }, $members);
 
-        return view('admin.daftarhadir.detail', compact('daftarHadir', 'members'));
+        return view('admin.daftarhadir.detail', compact('daftarHadir', 'members', 'sort', 'dir'));
     }
 
     public function storeHadir(Request $request)

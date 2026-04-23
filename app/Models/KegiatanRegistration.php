@@ -14,6 +14,12 @@ class KegiatanRegistration extends Model
         'organisasi_id',
         'kegiatan_id',
         'user_id',
+        'status',
+        'attended_at',
+    ];
+
+    protected $casts = [
+        'attended_at' => 'datetime',
     ];
 
     public function kegiatan(): BelongsTo

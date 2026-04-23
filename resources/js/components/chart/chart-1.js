@@ -12,7 +12,7 @@ export const initChartOne = () => {
 
     const chartOneOptions = {
         series: [{
-            name: hasDashboardData ? (dashboardChartOne.seriesName || 'Data') : "Sales",
+            name: hasDashboardData ? (dashboardChartOne.seriesName || 'Data') : "Anggota",
             data: hasDashboardData ? dashboardChartOne.data : [168, 385, 201, 298, 187, 195, 291, 110, 215, 390, 280, 112],
         },],
         colors: ["#465fff"],

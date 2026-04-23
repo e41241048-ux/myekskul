@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inventaris;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class InventarisController extends Controller
@@ -115,5 +116,39 @@ class InventarisController extends Controller
         return redirect()
             ->route('admininventaris')
             ->with('success', 'Inventaris berhasil dihapus: ' . $name);
+    }
+
+    public function rekapIndex()
+    {
+        $inventaris = Inventaris::query()->orderBy('nama')->get();
+
+        $totalItem   = $inventaris->count();
+        $totalJumlah = $inventaris->sum('jumlah');
+        $byKondisi   = $inventaris->groupBy('kondisi')->map(fn ($g) => [
+            'count'  => $g->count(),
+            'jumlah' => $g->sum('jumlah'),
+        ]);
+
+        return view('admin.rekapinventaris.index', compact(
+            'inventaris', 'totalItem', 'totalJumlah', 'byKondisi'
+        ));
+    }
+
+    public function rekapPdf()
+    {
+        $inventaris = Inventaris::query()->orderBy('nama')->get();
+
+        $totalItem   = $inventaris->count();
+        $totalJumlah = $inventaris->sum('jumlah');
+        $byKondisi   = $inventaris->groupBy('kondisi')->map(fn ($g) => [
+            'count'  => $g->count(),
+            'jumlah' => $g->sum('jumlah'),
+        ]);
+
+        $pdf = Pdf::loadView('admin.rekapinventaris.pdf', compact(
+            'inventaris', 'totalItem', 'totalJumlah', 'byKondisi'
+        ))->setPaper('a4', 'portrait');
+
+        return $pdf->download('rekap-inventaris-' . date('Y-m-d') . '.pdf');
     }
 }

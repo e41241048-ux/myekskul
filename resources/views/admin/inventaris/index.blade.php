@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Inventaris')
 @section('content')
     <x-common.page-breadcrumb pageTitle="Inventaris" />

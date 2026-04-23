@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 
 @section('title', 'Tambah Peminjaman Kas')
 
@@ -20,7 +20,7 @@
 							<option value="" @selected(old('anggota_id') === null || old('anggota_id') === '')>Pilih</option>
 							@foreach (($anggota ?? collect()) as $ag)
 								<option value="{{ $ag->id }}" @selected((string) old('anggota_id') === (string) $ag->id)>
-									{{ $ag->full_name }} ({{ $ag->nta }})
+									{{ $ag->nama_lengkap }} ({{ $ag->nta }})
 								</option>
 							@endforeach
 						</select>

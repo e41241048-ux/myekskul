@@ -1,10 +1,15 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Buku Induk')
 @section('content')
     <x-common.page-breadcrumb pageTitle="Buku Induk" />
     <div class="space-y-6">
-        <div x-data="{ deleteId: null, openDeleteModal(id) { this.deleteId = id;
-                this.$dispatch('open-bukuinduk-delete-modal'); } }">
+        <div x-data="{
+            deleteId: null,
+            openDeleteModal(id) {
+                this.deleteId = id;
+                this.$dispatch('open-bukuinduk-delete-modal');
+            }
+        }">
             <div class="rounded-2xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
                 <div class="flex flex-col gap-2 px-5 mb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div>
@@ -123,6 +128,17 @@
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">
                                             <div class="flex items-center gap-2">
+                                                <a href="{{ route('adminbukuinduk.show', ['id' => $item->id]) }}"
+                                                    class="text-gray-700 hover:text-blue-500 dark:text-gray-400 dark:hover:text-blue-500"
+                                                    title="Detail">
+                                                    <svg class="fill-current" width="18" height="18"
+                                                        viewBox="0 0 24 24" fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg">
+                                                        <path
+                                                            d="M12 5C7.454 5 3.48 7.943 1.75 12c1.73 4.057 5.704 7 10.25 7s8.52-2.943 10.25-7C20.52 7.943 16.546 5 12 5Zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
+                                                            fill="currentColor" />
+                                                    </svg>
+                                                </a>
                                                 <a href="{{ route('adminbukuinduk.edit', ['id' => $item->id]) }}"
                                                     class="text-gray-700 hover:text-blue-500 dark:text-gray-400 dark:hover:text-blue-500"
                                                     title="Edit">

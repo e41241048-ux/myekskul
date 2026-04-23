@@ -1,5 +1,5 @@
 @extends('superadmin.partials.app')
-
+@section('title','Edit Organisasi')
 @section('content')
 	<x-common.page-breadcrumb pageTitle="Edit Organisasi" />
 

@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Data Anggota')
 @section('content')
     <x-common.page-breadcrumb pageTitle="Data Anggota" />
@@ -57,6 +57,23 @@
                             </div>
                         </form>
 
+                        <a href="{{ route('adminanggota.template') }}"
+                            class="flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] sm:w-auto">
+                            Download Template
+                        </a>
+
+                        <form method="POST" action="{{ route('adminanggota.import') }}" enctype="multipart/form-data"
+                            class="w-full sm:w-auto">
+                            @csrf
+                            <input x-ref="anggotaImportFile" type="file" name="file" class="hidden"
+                                accept=".xlsx,.xls,.csv" @change="$el.form.submit()" />
+                            <button type="button"
+                                class="flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] sm:w-auto"
+                                @click="$refs.anggotaImportFile.click()">
+                                Upload Excel
+                            </button>
+                        </form>
+
                         <a href="{{ route('adminanggota.create') }}"
                             class="bg-brand-500 shadow-theme-xs hover:bg-brand-600 flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium text-white transition sm:w-auto">
                             Tambah
@@ -99,7 +116,7 @@
                                     <th scope="col"
                                         class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">
                                         @include('components.common.sortable-column', [
-                                            'col' => 'full_name',
+                                            'col' => 'nama_lengkap',
                                             'label' => 'Nama Lengkap',
                                         ])</th>
                                     <th scope="col"
@@ -130,7 +147,7 @@
                             </thead>
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                                 @forelse ($anggota as $index => $item)
-                                    <tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
                                         <td class="px-4 py-4 whitespace-nowrap">
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">
                                                 {{ $anggota->firstItem() + $index }}</div>
@@ -140,7 +157,7 @@
                                             </div>
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $item->full_name }}
+                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $item->nama_lengkap }}
                                             </div>
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">

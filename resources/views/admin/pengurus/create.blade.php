@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Tambah Pengurus')
 
 @section('content')
@@ -20,7 +20,7 @@
                             @foreach ($anggota as $item)
                                 <option value="{{ $item->id }}" class="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                                     @selected((string) old('anggota_id') === (string) $item->id)>
-                                    {{ $item->nta }} - {{ $item->full_name }}
+                                    {{ $item->nta }} - {{ $item->nama_lengkap }}
                                 </option>
                             @endforeach
                         </select>
@@ -76,13 +76,23 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         @foreach($menuKeyOptions as $menuKey)
+                            @php
+                                $label = match($menuKey) {
+                                    'dataanggota' => 'Data Anggota',
+                                    'administrasi' => 'Administrasi',
+                                    'keuangan' => 'Keuangan',
+                                    'kegiatan' => 'Kegiatan',
+                                    default => ucwords(str_replace('.', ' ', $menuKey)),
+                                };
+                            @endphp
                             <label class="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3 cursor-pointer hover:shadow-sm">
                                 <input type="checkbox" name="menu_key[]" value="{{ $menuKey }}" class="menu-checkbox h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ ucwords(str_replace('.', ' ', $menuKey)) }}</span>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ $label }}</span>
                             </label>
                         @endforeach
                     </div>
                     @error('menu_key')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Hak akses ini menentukan fitur Admin yang muncul dan bisa diakses di area Users (/users/kelola).</p>
                 </div>
                 @endif
 
@@ -100,10 +110,11 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const selectAll = document.getElementById('select_all_menu');
-            if (!selectAll) return;
-            selectAll.addEventListener('change', function () {
-                document.querySelectorAll('.menu-checkbox').forEach(cb => cb.checked = selectAll.checked);
-            });
+            if (selectAll) {
+                selectAll.addEventListener('change', function () {
+                    document.querySelectorAll('.menu-checkbox').forEach(cb => cb.checked = selectAll.checked);
+                });
+            }
         });
     </script>
 @endsection

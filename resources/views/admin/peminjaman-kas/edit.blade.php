@@ -1,5 +1,5 @@
 
-@extends('admin.partials.app')
+@extends('panels.app')
 @section('title', 'Edit Peminjaman Kas')
 
 @section('content')
@@ -14,7 +14,7 @@
 				<div>
 					<label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">Anggota</label>
 					<div class="h-11 flex items-center rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-						{{ $peminjamanKas->anggota?->full_name ?? '-' }}
+						{{ $peminjamanKas->anggota?->nama_lengkap ?? '-' }}
 					</div>
 				</div>
 

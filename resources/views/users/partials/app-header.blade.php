@@ -10,7 +10,7 @@
         $authUser = auth()->user();
         $headerDisplayName = $authUser?->name ?: 'User';
         $headerDisplayEmail = $authUser?->email ?: '-';
-        $headerAvatarUrl = $authUser?->foto_path ? asset('storage/' . $authUser->foto_path) : '/images/user/owner.png';
+        $headerAvatarUrl = $authUser?->foto_path ? asset('storage/' . $authUser->foto_path) : asset('images/user/user.png');
     @endphp
     <div class="flex flex-col items-center justify-between grow xl:flex-row xl:px-6">
         <div
@@ -55,9 +55,9 @@
             </button>
 
             <!-- Logo (mobile only) -->
-            <a href="{{ route('users.dashboard.index') }}" class="xl:hidden">
-                <img class="dark:hidden h-8 w-auto" src="{{ asset('images/logo/logo.png') }}" alt="Logo" />
-                <img class="hidden dark:block h-8 w-auto" src="{{ asset('images/logo/logo-dark.png') }}"
+            <a href="{{ route('admin.dashboard') }}" class="xl:hidden">
+                <img class="dark:hidden h-10 w-auto" src="{{ asset('images/logo/myekskul.png') }}" alt="Logo" />
+                <img class="hidden dark:block h-10 w-auto" src="{{ asset('images/logo/myekskul-dark.png') }}"
                     alt="Logo" />
             </a>
 
@@ -361,7 +361,19 @@
 
                     <!-- Menu Items (user: none) -->
                     <div class="pt-4 pb-3 border-b border-gray-200 dark:border-gray-800"></div>
-
+                    <!-- ubah password -->
+                    <button type="button"
+                        class="flex items-center w-full gap-3 px-3 py-2 mt-3 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                        @click="$dispatch('open-user-change-password-modal'); closeDropdown()">
+                        <span class="text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75M5.25 10.5h13.5A1.5 1.5 0 0120.25 12v7.5A1.5 1.5 0 0118.75 21H5.25A1.5 1.5 0 013.75 19.5V12a1.5 1.5 0 011.5-1.5z">
+                                </path>
+                            </svg>
+                        </span>
+                        Ubah Password
+                    </button>
                     <!-- Sign Out -->
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -384,3 +396,65 @@
         </div>
     </div>
 </header>
+
+<x-ui.modal :isOpen="$errors->getBag('passwordUpdate')->any()"
+    openEvent="open-user-change-password-modal" class="max-w-md">
+    <div class="relative w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 dark:bg-gray-900">
+        <div class="pr-14">
+            <h4 class="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
+                Ubah Password
+            </h4>
+            <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">
+                Masukkan password sekarang, lalu password baru.
+            </p>
+        </div>
+
+        <form method="POST" action="{{ route('users.password.update') }}" class="flex flex-col gap-5">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Password Sekarang
+                </label>
+                <input type="password" name="current_password" autocomplete="current-password"
+                    placeholder="Masukkan password sekarang"
+                    class="dark:bg-dark-900 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                @error('current_password', 'passwordUpdate')
+                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Password Baru
+                </label>
+                <input type="password" name="password" autocomplete="new-password" placeholder="Minimal 8 karakter"
+                    class="dark:bg-dark-900 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+                @error('password', 'passwordUpdate')
+                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Konfirmasi Password Baru
+                </label>
+                <input type="password" name="password_confirmation" autocomplete="new-password"
+                    placeholder="Ulangi password baru"
+                    class="dark:bg-dark-900 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" />
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+                <button type="button" @click="open = false"
+                    class="flex w-full justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] sm:w-auto">
+                    Batal
+                </button>
+                <button type="submit"
+                    class="flex w-full justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 sm:w-auto">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</x-ui.modal>

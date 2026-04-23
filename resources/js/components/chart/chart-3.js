@@ -3,15 +3,23 @@ export const initChartThree = () => {
     const chartElement = document.querySelector('#chartThree');
 
     if (chartElement) {
+        const dashboardChartThree = window?.dashboardChartThree;
+        const providedSeries = Array.isArray(dashboardChartThree?.series) ? dashboardChartThree.series : null;
+        const hasProvidedSeries =
+            Array.isArray(providedSeries) &&
+            providedSeries.length > 0 &&
+            providedSeries.every(s => Array.isArray(s?.data) && s.data.length === 12);
+
         const chartThreeOptions = {
-            series: [{
-                name: "Sales",
-                data: [180, 190, 170, 160, 175, 165, 170, 205, 230, 210, 240, 235],
-            },
-            {
-                name: "Revenue",
-                data: [40, 30, 50, 40, 55, 40, 70, 100, 110, 120, 150, 140],
-            },
+            series: hasProvidedSeries ? providedSeries : [
+                {
+                    name: "Sales",
+                    data: [180, 190, 170, 160, 175, 165, 170, 205, 230, 210, 240, 235],
+                },
+                {
+                    name: "Revenue",
+                    data: [40, 30, 50, 40, 55, 40, 70, 100, 110, 120, 150, 140],
+                },
             ],
             legend: {
                 show: false,

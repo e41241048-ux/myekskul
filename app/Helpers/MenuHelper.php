@@ -4,6 +4,49 @@ namespace App\Helpers;
 
 class MenuHelper
 {
+    /**
+     * Admin-like modules exposed inside Users area (/users/kelola/*).
+     * Keep keys stable; they are stored in DB via role_menus.
+     */
+    public static function getUserFeatureItems(): array
+    {
+        return [
+            [
+                'name' => 'Data Anggota',
+                'subItems' => [
+                    ['name' => 'Daftar Anggota', 'path' => '/users/kelola/anggota', 'key' => 'anggota'],
+                    ['name' => 'Pengurus', 'path' => '/users/kelola/pengurus', 'key' => 'pengurus'],
+                    ['name' => 'Penilaian Anggota', 'path' => '/users/kelola/penilaian', 'key' => 'penilaian'],
+                ],
+            ],
+            [
+                'name' => 'Administrasi',
+                'subItems' => [
+                    ['name' => 'Buku Induk', 'path' => '/users/kelola/bukuinduk', 'key' => 'bukuinduk'],
+                    ['name' => 'Buku Tamu', 'path' => '/users/kelola/bukutamu', 'key' => 'bukutamu'],
+                    ['name' => 'Buku Peminjaman', 'path' => '/users/kelola/bukupeminjaman', 'key' => 'bukupeminjaman'],
+                    ['name' => 'Daftar Hadir', 'path' => '/users/kelola/daftarhadir', 'key' => 'daftarhadir'],
+                    ['name' => 'Surat Masuk & Keluar', 'path' => '/users/kelola/surat', 'key' => 'surat'],
+                    ['name' => 'Inventaris', 'path' => '/users/kelola/inventaris', 'key' => 'inventaris'],
+                ],
+            ],
+            [
+                'name' => 'Keuangan',
+                'subItems' => [
+                    ['name' => 'Buku Kas', 'path' => '/users/kelola/bukukas', 'key' => 'bukukas'],
+                    ['name' => 'Iuran Anggota', 'path' => '/users/kelola/iurananggota', 'key' => 'iurananggota'],
+                    ['name' => 'Peminjaman Kas', 'path' => '/users/kelola/peminjamankas', 'key' => 'peminjamankas'],
+                ],
+            ],
+            [
+                'name' => 'Kegiatan',
+                'subItems' => [
+                    ['name' => 'Daftar Kegiatan', 'path' => '/users/kelola/kegiatan', 'key' => 'kegiatan'],
+                ],
+            ],
+        ];
+    }
+
     public static function getAdminMenuGroups(): array
     {
         return [
@@ -46,9 +89,9 @@ class MenuHelper
                 'icon' => 'user-profile',
                 'name' => 'Data Anggota',
                 'subItems' => [
-                    ['name' => 'Daftar Anggota', 'path' => '/admin/anggota'],
-                    ['name' => 'Pengurus', 'path' => '/admin/pengurus'],
-                    ['name' => 'Penilaian Anggota', 'path' => '/admin/penilaian'],
+                    ['name' => 'Daftar Anggota', 'path' => '/admin/anggota', 'key' => 'anggota'],
+                    ['name' => 'Pengurus', 'path' => '/admin/pengurus', 'key' => 'pengurus'],
+                    ['name' => 'Penilaian Anggota', 'path' => '/admin/penilaian', 'key' => 'penilaian'],
                 ],
             ],
             [
@@ -67,15 +110,16 @@ class MenuHelper
                 'icon' => 'tables',
                 'name' => 'Keuangan',
                 'subItems' => [
-                    ['name' => 'Buku Kas', 'path' => '/admin/bukukas'],
-                    ['name' => 'Peminjaman Kas', 'path' => '/admin/peminjamankas'],
+                    ['name' => 'Buku Kas', 'path' => '/admin/bukukas', 'key' => 'bukukas'],
+                    ['name' => 'Iuran Anggota', 'path' => '/admin/iurananggota', 'key' => 'iurananggota'],
+                    ['name' => 'Peminjaman Kas', 'path' => '/admin/peminjamankas', 'key' => 'peminjamankas'],
                 ],
             ],
             [
                 'name' => 'Kegiatan',
                 'icon' => 'task',
                 'subItems' => [
-                    ['name' => 'Daftar Kegiatan', 'path' => '/admin/kegiatan'],
+                    ['name' => 'Daftar Kegiatan', 'path' => '/admin/kegiatan', 'key' => 'kegiatan'],
                 ],
             ],
             [
@@ -87,6 +131,7 @@ class MenuHelper
                     ['name' => 'Rekap Kegiatan', 'path' => '/admin/rekapkegiatan', 'key' => 'rekapkegiatan'],
                     ['name' => 'Rekap Nilai', 'path' => '/admin/rekapnilai', 'key' => 'rekapnilai'],
                     ['name' => 'Rekap Surat', 'path' => '/admin/rekapsurat', 'key' => 'rekapsurat'],
+                    ['name' => 'Rekap Inventaris', 'path' => '/admin/rekapinventaris', 'key' => 'rekapinventaris'],
                 ],
             ],
         ];
@@ -106,27 +151,44 @@ class MenuHelper
                 'path' => '/superadmin/organisasi',
             ],
             [
-                'icon' => 'user-profile',
-                'name' => 'Anggota',
-                'path' => '/superadmin/anggota',
-            ],
-            [
-                'name' => 'Kegiatan',
-                'icon' => 'task',
-                'path' => '/superadmin/kegiatan',
+                'name' => 'Rekap',
+                'icon' => 'charts',
+                'subItems' => [
+                    ['name' => 'Anggota', 'path' => '/superadmin/anggota', 'key' => 'rekapdaftarhadir'],
+                    ['name' => 'Kegiatan', 'path' => '/superadmin/kegiatan', 'key' => 'rekapbukukas'],
+                    ['name' => 'Penilaian', 'path' => '/superadmin/penilaian', 'key' => 'rekapkegiatan'],],
             ],
         ];
     }
 
     public static function getUserNavItems(): array
     {
-        return [
+        $items = [
             [
                 'icon' => 'dashboard',
                 'name' => 'Dashboard',
                 'path' => '/users',
             ],
         ];
+
+        foreach (self::getUserFeatureItems() as $item) {
+            // Attach icons for top-level items (sidebar expects icon on top-level, not in subItems)
+            if (($item['name'] ?? '') === 'Data Anggota') {
+                $item['icon'] = 'user-profile';
+            } elseif (($item['name'] ?? '') === 'Administrasi') {
+                $item['icon'] = 'forms';
+            } elseif (($item['name'] ?? '') === 'Keuangan') {
+                $item['icon'] = 'tables';
+            } elseif (($item['name'] ?? '') === 'Kegiatan') {
+                $item['icon'] = 'task';
+            } else {
+                $item['icon'] = $item['icon'] ?? 'pages';
+            }
+
+            $items[] = $item;
+        }
+
+        return self::filterNavByRole($items, allowAllWhenNoRules: false);
     }
 
     public static function getMainNavItems()
@@ -141,13 +203,17 @@ class MenuHelper
 
     protected static function filterAdminNavByRole(array $items): array
     {
+        return self::filterNavByRole($items, allowAllWhenNoRules: true);
+    }
+
+    protected static function filterNavByRole(array $items, bool $allowAllWhenNoRules = true): array
+    {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $role = $user?->role ?? null;
             $jabatan = null;
             $anggotaId = null;
 
-            // if user is linked to anggota, try to find anggota record
             if ($user && $user->email) {
                 $anggota = \App\Models\Anggota::where('email', $user->email)->first();
                 if ($anggota) {
@@ -164,16 +230,34 @@ class MenuHelper
                     if ($jabatan) {
                         $q->orWhere('jabatan', $jabatan);
                     }
-                    // allow specific anggota access
                     if ($anggotaId) {
                         $q->orWhere('anggota_id', $anggotaId);
                     }
                 })
                 ->pluck('menu_key')
-                ->map(fn($k) => (string) $k)
+                ->map(fn ($k) => (string) $k)
                 ->toArray();
 
-            if (empty($allowedKeys)) {
+            // Support group-style permissions for sidebar visibility (same concept as EnsureUserMenuAccess)
+            $groupToKeys = [
+                'dataanggota' => ['anggota', 'pengurus', 'penilaian'],
+                'administrasi' => ['bukuinduk', 'bukutamu', 'bukupeminjaman', 'daftarhadir', 'surat', 'inventaris'],
+                'keuangan' => ['bukukas', 'iurananggota', 'peminjamankas'],
+                'kegiatan' => ['kegiatan'],
+            ];
+
+            $expandedAllowed = $allowedKeys;
+            foreach ($groupToKeys as $groupKey => $keys) {
+                if (! in_array($groupKey, $allowedKeys, true)) {
+                    continue;
+                }
+                foreach ($keys as $k) {
+                    $expandedAllowed[] = (string) $k;
+                }
+            }
+            $allowedKeys = array_values(array_unique(array_filter($expandedAllowed)));
+
+            if (empty($allowedKeys) && $allowAllWhenNoRules) {
                 return $items;
             }
 

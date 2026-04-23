@@ -93,6 +93,7 @@ class KegiatanController extends Controller
                 'kegiatan' => $kegiatan,
                 'registrations' => collect(),
                 'anggotaByEmail' => collect(),
+                'registeredMembers' => collect(),
             ])->with('error', 'Tabel pendaftaran kegiatan belum tersedia. Jalankan migrate terlebih dahulu.');
         }
 
@@ -113,10 +114,28 @@ class KegiatanController extends Controller
             ? collect()
             : Anggota::query()
                 ->whereIn('email', $emails)
+                ->orderBy('id')
                 ->get()
-                ->keyBy(fn ($a) => strtolower((string) $a->email));
+                ->groupBy(fn ($a) => strtolower((string) $a->email))
+                ->map(fn ($group) => $group->first());
 
-        return view('admin.kegiatan.show', compact('kegiatan', 'registrations', 'anggotaByEmail'));
+        $registeredMembers = $registrations->map(function ($reg) use ($anggotaByEmail) {
+            $email = strtolower(trim((string) optional($reg->user)->email));
+            $anggota = $email !== '' ? ($anggotaByEmail[$email] ?? null) : null;
+
+            return [
+                'registration_id' => (int) $reg->id,
+                'user_id' => (int) $reg->user_id,
+                'email' => optional($reg->user)->email ?: '-',
+                'nta' => $anggota?->nta ?: '',
+                'full_name' => $anggota?->nama_lengkap ?: (optional($reg->user)->name ?: '-'),
+                'registered_at' => $reg->created_at ? $reg->created_at->format('d-m-Y H:i') : '-',
+                'status' => $reg->status ?? '',
+                'attended_at' => $reg->attended_at ? $reg->attended_at->format('d-m-Y H:i') : null,
+            ];
+        })->values();
+
+        return view('admin.kegiatan.show', compact('kegiatan', 'registrations', 'anggotaByEmail', 'registeredMembers'));
     }
 
     public function update(Request $request)
@@ -178,6 +197,41 @@ class KegiatanController extends Controller
             ->with('success', 'Pendaftaran berhasil dihapus.');
     }
 
+    public function storeAttendance(Request $request)
+    {
+        $validated = $request->validate([
+            'kegiatan_id' => ['required', 'integer', 'min:1'],
+            'registration_id' => ['required', 'integer', 'min:1'],
+            'status' => ['nullable', 'in:Hadir'],
+        ]);
+
+        if (!Schema::hasTable('kegiatan_registrations')) {
+            return response()->json([
+                'message' => 'Tabel pendaftaran kegiatan belum tersedia.',
+            ], 422);
+        }
+
+        $registration = KegiatanRegistration::query()->findOrFail((int) $validated['registration_id']);
+
+        if ((int) $registration->kegiatan_id !== (int) $validated['kegiatan_id']) {
+            abort(404);
+        }
+
+        $status = $validated['status'] ?? null;
+        if ($status === 'Hadir') {
+            $registration->status = 'Hadir';
+            $registration->attended_at = now();
+        } else {
+            $registration->status = null;
+            $registration->attended_at = null;
+        }
+        $registration->save();
+
+        return response()->json([
+            'ok' => true,
+        ]);
+    }
+
     private function buildRekapKegiatan(?string $bulan): array
     {
         $query = Kegiatan::query();
@@ -196,14 +250,54 @@ class KegiatanController extends Controller
         $kegiatans = $query->orderByDesc('tanggalmulai')->get();
 
         $rows = $kegiatans->map(function (Kegiatan $k) {
-            $count = KegiatanRegistration::query()->where('kegiatan_id', $k->id)->count();
+            // Load registrations for this activity (include user data)
+            $regs = KegiatanRegistration::query()
+                ->where('kegiatan_id', $k->id)
+                ->with('user')
+                ->orderBy('id')
+                ->get();
+
+            // Collect emails from registrations and resolve to existing anggota
+            $emails = $regs->pluck('user.email')
+                ->filter(fn ($e) => is_string($e) && trim($e) !== '')
+                ->map(fn ($e) => strtolower(trim($e)))
+                ->unique()
+                ->values();
+
+            $anggotaList = $emails->isEmpty()
+                ? collect()
+                : Anggota::query()->whereIn('email', $emails->toArray())->get();
+
+            $anggotaByEmail = $anggotaList->groupBy(fn ($a) => strtolower(trim($a->email)))->map(fn ($g) => $g->first());
+
+            $registrations = $regs->map(function ($r) use ($anggotaByEmail) {
+                $email = strtolower(trim((string) optional($r->user)->email));
+                if ($email === '' || ! isset($anggotaByEmail[$email])) {
+                    // Skip registrations where corresponding anggota no longer exists
+                    return null;
+                }
+
+                $anggota = $anggotaByEmail[$email];
+
+                return (object) [
+                    'registration_id' => (int) $r->id,
+                    'user_id' => (int) $r->user_id,
+                    'email' => optional($r->user)->email ?: '',
+                    'name' => $anggota->nama_lengkap ?: (optional($r->user)->name ?: '-'),
+                    'nta' => $anggota->nta ?? '',
+                    'status' => $r->status ?? '',
+                    'attended_at' => $r->attended_at,
+                ];
+            })->filter()->values()->all();
+
             return (object) [
                 'id' => $k->id,
                 'nama' => $k->nama,
                 'lokasi' => $k->lokasi,
                 'tanggalmulai' => $k->tanggalmulai,
                 'tanggalselesai' => $k->tanggalselesai,
-                'registrations_count' => $count,
+                'registrations_count' => count($registrations),
+                'registrations' => $registrations,
             ];
         })->all();
 
@@ -213,49 +307,159 @@ class KegiatanController extends Controller
     public function rekapIndex(Request $request)
     {
         $validated = $request->validate([
-            'bulan' => ['nullable', 'regex:/^(all|\d{4}-(0[1-9]|1[0-2]))$/'],
+            'kegiatan' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $bulan = $validated['bulan'] ?? '';
-        $showResult = $request->has('bulan');
+        $kegiatan = isset($validated['kegiatan']) ? (int) $validated['kegiatan'] : null;
+        $showResult = $request->has('kegiatan');
 
-        $bulanOptions = Kegiatan::query()
-            ->selectRaw("DATE_FORMAT(tanggalmulai, '%Y-%m') as bulan")
-            ->distinct()
-            ->orderByDesc('bulan')
-            ->limit(24)
-            ->pluck('bulan')
-            ->filter()
-            ->values();
+        // Provide a select list of recent activities for quick lookup
+        $kegiatanOptions = Kegiatan::query()
+            ->orderByDesc('tanggalmulai')
+            ->limit(200)
+            ->get(['id', 'nama', 'tanggalmulai']);
 
         $rows = collect();
         $range = null;
 
         if ($showResult) {
-            $data = $this->buildRekapKegiatan($bulan);
-            $rows = collect($data['rows']);
-            $range = $data['range'];
+            if ($kegiatan !== null) {
+                $k = Kegiatan::query()->findOrFail($kegiatan);
+
+                $regs = KegiatanRegistration::query()
+                    ->where('kegiatan_id', $k->id)
+                    ->with('user')
+                    ->orderBy('id')
+                    ->get();
+
+                $emails = $regs->pluck('user.email')
+                    ->filter(fn ($e) => is_string($e) && trim($e) !== '')
+                    ->map(fn ($e) => strtolower(trim($e)))
+                    ->unique()
+                    ->values();
+
+                $anggotaList = $emails->isEmpty()
+                    ? collect()
+                    : Anggota::query()->whereIn('email', $emails->toArray())->get();
+
+                $anggotaByEmail = $anggotaList->groupBy(fn ($a) => strtolower(trim($a->email)))->map(fn ($g) => $g->first());
+
+                $registrations = $regs->map(function ($r) use ($anggotaByEmail) {
+                    $email = strtolower(trim((string) optional($r->user)->email));
+                    if ($email === '' || ! isset($anggotaByEmail[$email])) {
+                        return null;
+                    }
+
+                    $anggota = $anggotaByEmail[$email];
+
+                    return (object) [
+                        'registration_id' => (int) $r->id,
+                        'user_id' => (int) $r->user_id,
+                        'email' => optional($r->user)->email ?: '',
+                        'name' => $anggota->nama_lengkap ?: (optional($r->user)->name ?: '-'),
+                        'nta' => $anggota->nta ?? '',
+                        'status' => $r->status ?? '',
+                        'attended_at' => $r->attended_at,
+                    ];
+                })->filter()->values()->all();
+
+                $rows = collect([(object) [
+                    'id' => $k->id,
+                    'nama' => $k->nama,
+                    'lokasi' => $k->lokasi,
+                    'tanggalmulai' => $k->tanggalmulai,
+                    'tanggalselesai' => $k->tanggalselesai,
+                    'registrations_count' => count($registrations),
+                    'registrations' => $registrations,
+                ]]);
+            } else {
+                // No specific kegiatan selected - show all activities (fallback)
+                $data = $this->buildRekapKegiatan(null);
+                $rows = collect($data['rows']);
+                $range = $data['range'];
+            }
         }
 
-        return view('admin.rekapkegiatan.index', compact('bulanOptions', 'bulan', 'showResult', 'rows', 'range'));
+        return view('admin.rekapkegiatan.index', compact('kegiatanOptions', 'kegiatan', 'showResult', 'rows', 'range'));
     }
 
     public function rekapPdf(Request $request)
     {
         $validated = $request->validate([
-            'bulan' => ['nullable', 'regex:/^(all|\d{4}-(0[1-9]|1[0-2]))$/'],
+            'kegiatan' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $bulan = $validated['bulan'] ?? '';
-        $data = $this->buildRekapKegiatan($bulan);
+        $kegiatan = isset($validated['kegiatan']) ? (int) $validated['kegiatan'] : null;
 
+        if ($kegiatan !== null) {
+            $k = Kegiatan::query()->findOrFail($kegiatan);
+
+            $regs = KegiatanRegistration::query()
+                ->where('kegiatan_id', $k->id)
+                ->with('user')
+                ->orderBy('id')
+                ->get();
+
+            $emails = $regs->pluck('user.email')
+                ->filter(fn ($e) => is_string($e) && trim($e) !== '')
+                ->map(fn ($e) => strtolower(trim($e)))
+                ->unique()
+                ->values();
+
+            $anggotaList = $emails->isEmpty()
+                ? collect()
+                : Anggota::query()->whereIn('email', $emails->toArray())->get();
+
+            $anggotaByEmail = $anggotaList->groupBy(fn ($a) => strtolower(trim($a->email)))->map(fn ($g) => $g->first());
+
+            $registrations = $regs->map(function ($r) use ($anggotaByEmail) {
+                $email = strtolower(trim((string) optional($r->user)->email));
+                if ($email === '' || ! isset($anggotaByEmail[$email])) {
+                    return null;
+                }
+
+                $anggota = $anggotaByEmail[$email];
+
+                return (object) [
+                    'registration_id' => (int) $r->id,
+                    'user_id' => (int) $r->user_id,
+                    'email' => optional($r->user)->email ?: '',
+                    'name' => $anggota->nama_lengkap ?: (optional($r->user)->name ?: '-'),
+                    'nta' => $anggota->nta ?? '',
+                    'status' => $r->status ?? '',
+                    'attended_at' => $r->attended_at,
+                ];
+            })->filter()->values()->all();
+
+            $rows = collect([(object) [
+                'id' => $k->id,
+                'nama' => $k->nama,
+                'lokasi' => $k->lokasi,
+                'tanggalmulai' => $k->tanggalmulai,
+                'tanggalselesai' => $k->tanggalselesai,
+                'registrations_count' => count($registrations),
+                'registrations' => $registrations,
+            ]]);
+
+            $pdf = Pdf::loadView('admin.rekapkegiatan.pdf', [
+                'rows' => $rows,
+                'range' => null,
+                'kegiatan' => $k,
+            ]);
+
+            $filename = 'rekap-kegiatan-' . $k->id . '.pdf';
+            return $pdf->download($filename);
+        }
+
+        // Fallback: generate full rekap
+        $data = $this->buildRekapKegiatan(null);
         $pdf = Pdf::loadView('admin.rekapkegiatan.pdf', [
             'rows' => collect($data['rows']),
             'range' => $data['range'],
-            'bulan' => $bulan,
+            'kegiatan' => null,
         ]);
 
-        $filename = 'rekap-kegiatan-' . ($bulan ?: date('Y-m-d')) . '.pdf';
+        $filename = 'rekap-kegiatan-all.pdf';
         return $pdf->download($filename);
     }
 }

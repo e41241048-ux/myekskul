@@ -18,7 +18,7 @@ class RoleMenuController extends Controller
 
     public function create()
     {
-        $anggota = Anggota::query()->orderBy('full_name')->get();
+        $anggota = Anggota::query()->orderBy('nama_lengkap')->get();
 
         // Opsi jabatan berdasarkan validasi di PengurusController
         $jabatanOptions = ['Ketua', 'Bendahara', 'Sekretaris'];
@@ -103,7 +103,7 @@ class RoleMenuController extends Controller
         $id = (int) $request->query('id');
         $role = RoleMenu::query()->where('id', $id)->firstOrFail();
 
-        $anggota = Anggota::query()->orderBy('full_name')->get();
+        $anggota = Anggota::query()->orderBy('nama_lengkap')->get();
         $jabatanOptions = ['Ketua', 'Bendahara', 'Sekretaris'];
 
         $menuKeyOptions = [];

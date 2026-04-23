@@ -14,13 +14,12 @@
                     <form method="GET" action="{{ route('adminrekapkegiatan') }}"
                         class="flex flex-col gap-3 sm:flex-row sm:items-center">
                         <div class="relative">
-                            <select name="bulan"
+                            <select name="kegiatan"
                                 class="h-[42px] w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-3 pr-10 text-sm text-gray-800 shadow-theme-xs focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-blue-800 xl:w-[240px]">
-                                <option value="">-- Pilih Bulan --</option>
-                                <option value="all" @selected(($bulan ?? '') === 'all')>Semua Bulan</option>
-                                @foreach ($bulanOptions as $opt)
-                                    <option value="{{ $opt }}" @selected(($bulan ?? '') === (string) $opt)>
-                                        {{ $opt }}
+                                <option value="">-- Pilih Kegiatan --</option>
+                                @foreach ($kegiatanOptions as $opt)
+                                    <option value="{{ $opt->id }}" @selected(($kegiatan ?? '') === $opt->id)>
+                                        {{ $opt->nama }} @if($opt->tanggalmulai) ({{ $opt->tanggalmulai->format('d M Y') }}) @endif
                                     </option>
                                 @endforeach
                             </select>
@@ -34,7 +33,7 @@
                     </form>
 
                     @if (($showResult ?? false) === true)
-                        <a href="{{ route('adminrekapkegiatan.pdf', ['bulan' => $bulan]) }}" target="_blank"
+                        <a href="{{ route('adminrekapkegiatan.pdf', ['kegiatan' => ($kegiatan ?? request()->get('kegiatan'))]) }}" target="_blank"
                             class="bg-green-500 shadow-theme-xs hover:bg-green-600 flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium text-white transition sm:w-auto">
                             Cetak PDF
                         </a>
@@ -48,40 +47,38 @@
                         <table class="min-w-full">
                             <thead>
                                 <tr class="border-gray-200 border-y dark:border-gray-700">
-                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">No</th>
-                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Mulai</th>
-                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Tanggal Selesai</th>
                                     <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama Kegiatan</th>
-                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Lokasi</th>
                                     <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Peserta</th>
+                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Keterangan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                                @forelse ($rows as $i => $row)
-                                    <tr>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-medium text-gray-900 dark:text-white">{{ $i + 1 }}</div>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ optional($row->tanggalmulai)->format('Y-m-d') ?? '-' }}</div>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ optional($row->tanggalselesai)->format('Y-m-d') ?? '-' }}</div>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $row->nama }}</div>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $row->lokasi ?? '-' }}</div>
-                                        </td>
-                                        <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $row->registrations_count ?? 0 }}</div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">Belum ada data.</td>
-                                    </tr>
-                                @endforelse
+                                    @foreach ($rows as $row)
+                                        <tr class="align-top">
+                                            <td class="py-3">
+                                                <div class="text-sm font-semibold text-slate-800 dark:text-white">{{ $row->nama }}</div>
+                                                <div class="text-xs text-slate-400">{{ $row->lokasi ?? '-' }}</div>
+                                            </td>
+                                            <td class="py-3">
+                                                <div class="text-sm text-slate-800 dark:text-white">
+                                                    @if(!empty($row->registrations) && count($row->registrations) > 0)
+                                                        <ul class="list-disc pl-4">
+                                                            @foreach($row->registrations as $reg)
+                                                                <li>
+                                                                    {{ $reg->anggota?->nama ?? $reg->user?->name ?? '—' }} @if($reg->hadir) (Hadir) @endif
+                                                                </li>
+                                                            @endforeach
+                                                        </ul>
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </div>
+                                            </td>
+                                            <td class="py-3">
+                                                <div class="text-sm text-slate-800 dark:text-white">{{ $row->keterangan ?? '-' }}</div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
                             </tbody>
                         </table>
                     </div>

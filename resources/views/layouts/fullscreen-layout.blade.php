@@ -36,10 +36,10 @@
                     const body = document.body;
                     if (this.theme === 'dark') {
                         html.classList.add('dark');
-                        body.classList.add('dark', 'bg-gray-900');
+                        if (body) body.classList.add('dark', 'bg-gray-900');
                     } else {
                         html.classList.remove('dark');
-                        body.classList.remove('dark', 'bg-gray-900');
+                        if (body) body.classList.remove('dark', 'bg-gray-900');
                     }
                 }
             });
@@ -81,12 +81,19 @@
             const savedTheme = localStorage.getItem('theme');
             const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             const theme = savedTheme || systemTheme;
-            if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.body.classList.add('dark', 'bg-gray-900');
+            const apply = () => {
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    if (document.body) document.body.classList.add('dark', 'bg-gray-900');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    if (document.body) document.body.classList.remove('dark', 'bg-gray-900');
+                }
+            };
+            if (document.body) {
+                apply();
             } else {
-                document.documentElement.classList.remove('dark');
-                document.body.classList.remove('dark', 'bg-gray-900');
+                document.addEventListener('DOMContentLoaded', apply);
             }
         })();
     </script>

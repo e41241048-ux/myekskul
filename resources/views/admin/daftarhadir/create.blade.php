@@ -1,4 +1,4 @@
-@extends('admin.partials.app')
+@extends('panels.app')
 
 @section('content')
     <x-common.page-breadcrumb pageTitle="Tambah Daftar Hadir" />

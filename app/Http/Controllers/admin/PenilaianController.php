@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Anggota;
 use App\Models\PenilaianNilai;
 use App\Models\Semester;
+use App\Support\OrganisasiContext;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use PDF;
+use Illuminate\Validation\Rule;
 
 class PenilaianController extends Controller
 {
@@ -15,11 +17,11 @@ class PenilaianController extends Controller
     {
         return Anggota::query()
             ->orderBy('id')
-            ->get(['id', 'full_name', 'kelas', 'gender'])
+            ->get(['id', 'nama_lengkap', 'kelas', 'gender'])
             ->map(function (Anggota $anggota) {
                 return [
                     'id' => $anggota->id,
-                    'fullName' => $anggota->full_name,
+                    'fullName' => $anggota->nama_lengkap,
                     'kelas' => $anggota->kelas ?? '-',
                     'gender' => $anggota->gender,
                     'nilai' => '',
@@ -159,9 +161,22 @@ class PenilaianController extends Controller
 
     public function store(Request $request)
     {   
+        $organisasiId = OrganisasiContext::activeOrganisasiId();
         $validated = $request->validate([
-            'semester' => ['required', 'in:Ganjil,Genap'],
+            'semester' => [
+                'required',
+                'in:Ganjil,Genap',
+                Rule::unique('semesters')->where(function ($query) use ($request, $organisasiId) {
+                    $query->where('tahun', (int) $request->input('tahun'));
+                    if ($organisasiId) {
+                        $query->where('organisasi_id', $organisasiId);
+                    }
+                    return $query;
+                }),
+            ],
             'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
+        ], [
+            'semester.unique' => 'Semester dan tahun sudah terdaftar.',
         ]);
 
         Semester::create($validated);
@@ -173,10 +188,25 @@ class PenilaianController extends Controller
 
     public function update(Request $request)
     {
+        $organisasiId = OrganisasiContext::activeOrganisasiId();
         $validated = $request->validate([
             'id' => ['required', 'integer', 'min:1'],
-            'semester' => ['required', 'in:Ganjil,Genap'],
+            'semester' => [
+                'required',
+                'in:Ganjil,Genap',
+                Rule::unique('semesters')
+                    ->where(function ($query) use ($request, $organisasiId) {
+                        $query->where('tahun', (int) $request->input('tahun'));
+                        if ($organisasiId) {
+                            $query->where('organisasi_id', $organisasiId);
+                        }
+                        return $query;
+                    })
+                    ->ignore((int) $request->input('id')),
+            ],
             'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
+        ], [
+            'semester.unique' => 'Semester dan tahun sudah terdaftar.',
         ]);
 
         $semester = Semester::query()->findOrFail((int) $validated['id']);
@@ -205,16 +235,26 @@ class PenilaianController extends Controller
     // Rekap nilai (admin)
     private function buildRekapNilai(?string $semesterId): array
     {
-        $query = PenilaianNilai::query()->select(['student_no', 'full_name', 'kelas', 'nilai']);
+        // Use inner join so only nilai with existing anggota are included
+        $query = PenilaianNilai::query()
+            ->join('anggota', 'penilaian_nilai.student_no', '=', 'anggota.id')
+            ->select([
+                'penilaian_nilai.student_no',
+                'penilaian_nilai.full_name',
+                'penilaian_nilai.kelas',
+                'penilaian_nilai.nilai',
+                'anggota.nta as nta',
+            ]);
 
         if ($semesterId && $semesterId !== 'all') {
-            $query->where('semester_id', (int) $semesterId);
+            $query->where('penilaian_nilai.semester_id', (int) $semesterId);
         }
 
-        $rows = $query->orderBy('student_no')->get();
+        $rows = $query->orderBy('penilaian_nilai.student_no')->get();
 
         return $rows->map(function ($r) {
             return (object) [
+                'nta' => $r->nta ?? '-',
                 'student_no' => $r->student_no,
                 'full_name' => $r->full_name,
                 'kelas' => $r->kelas ?? '-',
@@ -259,7 +299,7 @@ class PenilaianController extends Controller
             }
         }
 
-        $pdf = PDF::loadView('admin.rekapnilai.pdf', compact('rows', 'semesterLabel'));
+        $pdf = Pdf::loadView('admin.rekapnilai.pdf', compact('rows', 'semesterLabel'));
         return $pdf->stream('rekap-nilai.pdf');
     }
 }

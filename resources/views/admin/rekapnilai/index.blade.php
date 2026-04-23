@@ -43,7 +43,7 @@
                             <thead>
                                 <tr class="border-gray-200 border-y dark:border-gray-700">
                                     <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">No</th>
-                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">NIS</th>
+                                    <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">NTA</th>
                                     <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nama</th>
                                     <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Kelas</th>
                                     <th scope="col" class="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400">Nilai</th>
@@ -56,7 +56,7 @@
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">{{ $i + 1 }}</div>
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $row->student_no ?? '-' }}</div>
+                                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ $row->nta ?? '-' }}</div>
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">
                                             <div class="text-sm text-gray-500 dark:text-gray-400">{{ $row->full_name ?? '-' }}</div>

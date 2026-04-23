@@ -59,12 +59,20 @@
         'justify-start'">
         <a href="{{ route('superadmin.dashboard') }}">
             <img x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                class="dark:hidden w-32 sm:w-[150px] h-auto" src="/images/logo/logo.png" alt="Logo" width="150" height="40" />
+                class="dark:hidden w-32 sm:w-[150px] h-auto" src="/images/logo/myekskul.png" alt="Logo" width="150" height="40" />
             <img x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                class="hidden dark:block w-32 sm:w-[150px] h-auto" src="/images/logo/logo-dark.png" alt="Logo" width="150" height="40" />
+                class="hidden dark:block w-32 sm:w-[150px] h-auto" src="/images/logo/myekskul-dark.png" alt="Logo" width="150" height="40" />
             <img x-show="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen"
-                class="w-7 h-7 sm:w-8 sm:h-8" src="/images/logo/logo-icon.png" alt="Logo" width="32" height="32" />
+                class="w-7 h-7 sm:w-8 sm:h-8" src="/images/logo/icon-myekskul.png" alt="Logo" width="32" height="32" />
         </a>
+    </div>
+
+    <div class="px-2 pb-6">
+        <div class="text-xs text-gray-500 dark:text-gray-400"
+            x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
+            x-transition>
+            {{ now()->locale('id')->translatedFormat('l, d F Y') }}
+        </div>
     </div>
 
     <div class="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
